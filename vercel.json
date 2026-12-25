@@ -1,6 +1,14 @@
 {
   "routes": [
     {
+      "src": "/evento/([^/]+)/?",
+      "dest": "/api/evento?slug=$1"
+    },
+    {
+      "src": "/sitemap.xml",
+      "dest": "/api/sitemap"
+    },
+    {
       "handle": "filesystem"
     },
     {

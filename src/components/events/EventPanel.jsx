@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { X, Calendar, MapPin, Minus, Plus, Copy, Check, ExternalLink } from 'lucide-react'
+import { X, Calendar, MapPin, Building2, Minus, Plus, Copy, Check, ExternalLink } from 'lucide-react'
 import { createTransferBooking, createMPBooking } from '../../services/api'
 import PassengerForm from '../PassengerForm'
 import { useCloseGuard } from '../ui/useCloseGuard'
@@ -124,6 +124,9 @@ export default function EventPanel({ event, onClose }) {
             {format(new Date(event.event_date), "EEEE d 'de' MMMM, yyyy", { locale: es })}
             {event.event_time && ` — ${event.event_time} hrs`}
           </div>
+          {event.venue && (
+            <div className="epanel__meta-item"><Building2 size={15} /> {event.venue}</div>
+          )}
         </div>
 
         <div className="epanel__section-title">Tipo de viaje</div>
@@ -227,10 +230,10 @@ export default function EventPanel({ event, onClose }) {
         <button
           type="button"
           className="epanel__next-btn"
-          disabled={!payMethod}
+          disabled={!payMethod || available <= 0}
           onClick={(e) => { e.preventDefault(); setStep('form') }}
         >
-          Continuar →
+          {available <= 0 ? 'Agotado: sin cupos disponibles' : 'Continuar →'}
         </button>
       </div>
     </>

@@ -364,3 +364,12 @@
   overflow-y: auto;
   overflow-x: visible;
 }
+.events-notice {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  background: rgba(245,197,24,0.1);
+  border: 1px solid rgba(245,197,24,0.3);
+  border-radius: 10px;
+  color: var(--text);
+  text-align: center;
+}

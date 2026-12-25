@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useInView } from 'react-intersection-observer'
+import { useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { getEvents } from '../services/api'
+import { eventPath, findEventBySlug } from '../utils/eventLink'
 import Hero from '../components/layout/Hero'
 import EventCard from '../components/events/EventCard'
 import EventPanel from '../components/events/EventPanel'
@@ -77,7 +79,7 @@ const EVENTS_PER_PAGE = 12
 export default function Home() {
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
-  const [selected, setSelected] = useState(null)
+  const [failed, setFailed] = useState(false)
   const [activeGenre, setActiveGenre] = useState('all')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
@@ -86,15 +88,36 @@ export default function Home() {
   useEffect(() => {
     getEvents()
       .then(res => setEvents(res.data))
-      .catch(() => toast.error('No se pudieron cargar los eventos'))
+      .catch(() => { setFailed(true); toast.error('No se pudieron cargar los eventos') })
       .finally(() => setLoading(false))
   }, [])
+
+  // El evento abierto lo define la dirección: /evento/<slug>
+  const navigate = useNavigate()
+  const location = useLocation()
+  const slug = useMatch('/evento/:slug')?.params.slug
+  const selected = slug ? findEventBySlug(events, slug) : undefined
+  const eventNotFound = !!slug && !loading && !failed && !selected
+
+  const openEvent = (event) => navigate(eventPath(event), { state: { fromHome: true }, preventScrollReset: true })
+  const closeEvent = () => (location.state?.fromHome ? navigate(-1) : navigate('/', { replace: true }))
+
+  useEffect(() => {
+    if (!selected) return
+    const previous = document.title
+    document.title = `Van a ${selected.title}${selected.venue ? ` en ${selected.venue}` : ''} | VanAlConcierto`
+    return () => { document.title = previous.includes(selected.title) ? 'VanAlConcierto - Transporte a conciertos' : previous }
+  }, [selected])
+
+  useEffect(() => {
+    if (eventNotFound) document.getElementById('eventos')?.scrollIntoView()
+  }, [eventNotFound])
 
   useEffect(() => { setPage(1) }, [activeGenre, search])
 
   const filteredEvents = events
     .filter(e => activeGenre === 'all' || e.genre === activeGenre)
-    .filter(e => !search || e.title.toLowerCase().includes(search.toLowerCase()))
+    .filter(e => !search || `${e.title} ${e.venue || ''}`.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => new Date(a.event_date) - new Date(b.event_date))
 
   const totalPages = Math.ceil(filteredEvents.length / EVENTS_PER_PAGE)
@@ -117,6 +140,12 @@ export default function Home() {
             <h2 className="events-section__title">Eventos disponibles</h2>
             <p className="events-section__sub">Todos los viajes incluyen ida y vuelta. Precio por persona.</p>
           </div>
+
+          {eventNotFound && (
+            <div className="events-notice" role="status">
+              Ese evento ya no está disponible. Mira los próximos viajes 👇
+            </div>
+          )}
 
           <div className="events-search">
             <span className="events-search__icon">🔍</span>
@@ -182,7 +211,7 @@ export default function Home() {
                     className={`events-grid__item ${inView ? 'events-grid__item--visible' : ''}`}
                     style={{ animationDelay: `${i * 0.05}s` }}
                   >
-                    <EventCard event={event} onClick={setSelected} />
+                    <EventCard event={event} onClick={openEvent} />
                   </div>
                 ))}
               </div>
@@ -229,7 +258,7 @@ export default function Home() {
       <ContactSection />
 
       {selected && (
-        <EventPanel event={selected} onClose={() => setSelected(null)} />
+        <EventPanel key={selected.id} event={selected} onClose={closeEvent} />
       )}
     </main>
   )

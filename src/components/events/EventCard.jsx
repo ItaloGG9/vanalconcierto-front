@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { Calendar, MapPin, ArrowLeftRight, Users } from 'lucide-react'
+import { Calendar, MapPin, ArrowLeftRight, Users, Building2 } from 'lucide-react'
 import './EventCard.css'
 
 export default function EventCard({ event, onClick }) {
@@ -56,6 +56,12 @@ export default function EventCard({ event, onClick }) {
             <Calendar size={13} />
             {format(new Date(event.event_date), "d MMM yyyy", { locale: es })}
           </span>
+          {event.venue && (
+            <span className="ecard__meta-item">
+              <Building2 size={13} />
+              {event.venue}
+            </span>
+          )}
           {event.pickup_info && (
             <span className="ecard__meta-item">
               <MapPin size={13} />

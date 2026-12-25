@@ -16,11 +16,13 @@ import {
   adminCancelBooking
 } from '../services/api'
 import toast from 'react-hot-toast'
-import { LogOut, Plus, Check, X, Trash2, Users, UserPlus, Menu, Send, BarChart2, TrendingUp, Ticket, ChevronLeft, ChevronRight, Pencil, Eye } from 'lucide-react'
+import { LogOut, Plus, Check, X, Trash2, Users, UserPlus, Menu, Send, BarChart2, TrendingUp, Ticket, ChevronLeft, ChevronRight, Pencil, Eye, Link2 } from 'lucide-react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import BookingPassengersManager from '../components/BookingPassengersManager'
-import PickupTimeSelector from '../components/PickupTimeSelector'
+import PickupTimeSelector, { buildPickupInfo } from '../components/PickupTimeSelector'
+import { VENUE_GROUPS, isKnownVenue, departureTime, departureHours } from '../utils/venues'
+import { eventUrl } from '../utils/eventLink'
 import { useCloseGuard } from '../components/ui/useCloseGuard'
 import '../components/PickupTimeSelector.css'
 import './AdminDashboard.css'
@@ -634,6 +636,22 @@ function BookingsTab() {
   )
 }
 
+const copyEventLink = async (event) => {
+  const url = eventUrl(event)
+  try { await navigator.clipboard.writeText(url); toast.success('Link copiado 🔗') }
+  catch { window.prompt('Copia el link del evento:', url) }
+}
+
+// Link directo del evento con botón para copiarlo
+function EventLinkField({ event }) {
+  return (
+    <div className="adm-event-link">
+      <input readOnly value={eventUrl(event)} onFocus={e => e.target.select()} aria-label="Link del evento" />
+      <button type="button" className="adm-btn adm-btn--primary" onClick={() => copyEventLink(event)}><Link2 size={14} /> Copiar link</button>
+    </div>
+  )
+}
+
 function EventFormModal({ editing, initialDate, onClose, onSaved }) {
   const [form, setForm] = useState({
     title: editing?.title || '', description: editing?.description || '',
@@ -642,13 +660,23 @@ function EventFormModal({ editing, initialDate, onClose, onSaved }) {
     original_price: editing?.original_price ?? '',
     total_capacity: editing?.total_capacity ?? '', is_round_trip: editing?.is_round_trip ?? true,
     is_active: editing?.is_active ?? true, genre: editing?.genre || 'otro',
+    venue: editing?.venue || '',
   })
+  const [customVenue, setCustomVenue] = useState(!!editing?.venue && !isKnownVenue(editing.venue))
+  const [created, setCreated] = useState(null)   // evento recién creado: se muestra su link
   const [imageFile, setImageFile] = useState(null)
   const [saving, setSaving] = useState(false)
   const initialForm = useRef(form)
   const { requestClose, closeDialog } = useCloseGuard(() => !!imageFile || JSON.stringify(form) !== JSON.stringify(initialForm.current), onClose)
   const today = toLocalInputValue(new Date().toISOString())
   const soldNow = Number(editing?.sold_tickets ?? 0)
+
+  // Al cambiar la hora o el recinto se recalcula la salida (después se puede ajustar a mano)
+  const setSchedule = (changes) => setForm(prev => {
+    const next = { ...prev, ...changes }
+    const departure = departureTime(next.event_time, next.venue)
+    return departure ? { ...next, pickup_info: buildPickupInfo(departure) } : next
+  })
   const availableNow = editing?.available_capacity ?? ((editing?.total_capacity ?? 0) - soldNow)
 
   const save = async () => {
@@ -659,13 +687,34 @@ function EventFormModal({ editing, initialDate, onClose, onSaved }) {
     try {
       const payload = { ...form, price: parseFloat(form.price), price_one_way: form.price_one_way ? parseFloat(form.price_one_way) : null, original_price: form.original_price ? parseFloat(form.original_price) : null, total_capacity: form.total_capacity !== '' ? parseInt(form.total_capacity) : 0, event_date: new Date(`${form.event_date}T23:59`).toISOString() }
       let eventId = editing?.id
+      let newEvent = null
       if (editing) { await adminUpdateEvent(editing.id, payload); toast.success('Evento actualizado') }
-      else { const res = await adminCreateEvent(payload); eventId = res.data.id; toast.success('Evento creado') }
+      else { const res = await adminCreateEvent(payload); newEvent = res.data; eventId = res.data.id; toast.success('Evento creado') }
       if (imageFile && eventId) { await adminUploadEventImage(eventId, imageFile); toast.success('Imagen subida') }
-      onSaved(); onClose()
+      onSaved()
+      if (newEvent) setCreated(newEvent)
+      else onClose()
     } catch (e) { toast.error(e.response?.data?.detail || 'Error guardando evento') }
     finally { setSaving(false) }
   }
+
+  if (created) return (
+    <div className="modal-overlay">
+      <div className="modal-card">
+        <div className="modal-header">
+          <h3>✅ Evento creado</h3>
+          <button className="modal-close" onClick={onClose} aria-label="Cerrar"><X size={20} /></button>
+        </div>
+        <div className="modal-body">
+          <p style={{margin:'0 0 12px',fontSize:'14px',color:'var(--text-2)'}}>Este es el link directo de <strong>{created.title}</strong> para compartir en redes:</p>
+          <EventLinkField event={created} />
+        </div>
+        <div className="modal-footer">
+          <button className="adm-btn adm-btn--ghost" onClick={onClose}>Listo</button>
+        </div>
+      </div>
+    </div>
+  )
 
   return (
     <div className="modal-overlay">
@@ -677,9 +726,32 @@ function EventFormModal({ editing, initialDate, onClose, onSaved }) {
         </div>
         <div className="modal-body">
           <div className="adm-form-grid">
+            {editing && <div className="adm-field adm-field--full"><label>Link del evento</label><EventLinkField event={editing} /></div>}
             <div className="adm-field adm-field--full"><label>Título *</label><input value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="Nombre del concierto" /></div>
             <div className="adm-field"><label>Fecha *</label><input type="date" min={editing ? undefined : today} value={form.event_date} onChange={e => setForm({...form, event_date: e.target.value})} /></div>
-            <div className="adm-field"><label>Hora del evento</label><input type="time" value={form.event_time} onChange={e => setForm({...form, event_time: e.target.value})} /></div>
+            <div className="adm-field"><label>Hora del evento</label><input type="time" value={form.event_time} onChange={e => setSchedule({ event_time: e.target.value })} /></div>
+            <div className="adm-field adm-field--full">
+              <label>Recinto</label>
+              <select value={customVenue ? '__otro' : form.venue} onChange={e => {
+                const other = e.target.value === '__otro'
+                setCustomVenue(other)
+                setSchedule({ venue: other ? '' : e.target.value })
+              }}>
+                <option value="">Seleccionar recinto...</option>
+                {VENUE_GROUPS.map(g => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.venues.map(v => <option key={v.name} value={v.name}>{v.early ? '🕐 ' : ''}{v.name}</option>)}
+                  </optgroup>
+                ))}
+                <option value="__otro">Otro (escribir nombre)</option>
+              </select>
+              {customVenue && <input style={{marginTop:'8px'}} maxLength={120} value={form.venue} onChange={e => setForm({...form, venue: e.target.value})} placeholder="Nombre del recinto" />}
+              <span style={{fontSize:'11px',color:'var(--text-3)',marginTop:'2px'}}>
+                {form.event_time
+                  ? `Salida automática desde Peñablanca: ${departureTime(form.event_time, form.venue)} (${departureHours(form.venue)} horas antes). Puedes ajustarla más abajo.`
+                  : 'Al ingresar la hora del evento se calcula la salida. Los recintos con 🕐 salen 1 hora antes.'}
+              </span>
+            </div>
             <div className="adm-field">
               <label>Capacidad Total {editing ? '' : '*'}</label>
               <input type="number" value={form.total_capacity} onChange={e => setForm({...form, total_capacity: e.target.value})} placeholder="34" />
@@ -827,8 +899,9 @@ function EventsTab({ focusEventId, onFocusDone }) {
               <div className="adm-event-img">{ev.image_url ? <img src={ev.image_url} alt={ev.title} /> : <span>🎵</span>}</div>
               <div className="adm-event-info">
                 <div className="adm-cell-main">{ev.title}</div>
-                <div className="adm-cell-sub">{new Date(ev.event_date).toLocaleDateString('es-CL')}{ev.event_time && ` ${ev.event_time}`} · ${Number(ev.price).toLocaleString('es-CL')} CLP · {available} cupos{ev.genre && ev.genre !== 'otro' && ` · ${GENRES.find(g => g.id === ev.genre)?.label || ''}`}</div>
+                <div className="adm-cell-sub">{new Date(ev.event_date).toLocaleDateString('es-CL')}{ev.event_time && ` ${ev.event_time}`} · ${Number(ev.price).toLocaleString('es-CL')} CLP · {available} cupos{ev.venue && ` · 📍 ${ev.venue}`}{ev.genre && ev.genre !== 'otro' && ` · ${GENRES.find(g => g.id === ev.genre)?.label || ''}`}</div>
                 <div className="adm-event-bookings">🎟️ <strong>{ev.bookings_count ?? 0}</strong> reserva{ev.bookings_count === 1 ? '' : 's'} · {ev.sold_tickets ?? 0}/{ev.total_capacity ?? 0} cupos vendidos</div>
+                <button type="button" className="adm-copy-link" onClick={() => copyEventLink(ev)}><Link2 size={13} /> Copiar link del evento</button>
                 {vans.length > 0 && <div className="adm-event-drivers"><Users size={12} />{vans.map(v => v.name).join(', ')}</div>}
               </div>
               <div className="adm-event-status">

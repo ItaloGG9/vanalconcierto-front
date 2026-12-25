@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { HelmetProvider } from 'react-helmet-async'
 import Navbar from './components/layout/Navbar'
@@ -51,13 +51,18 @@ export default function App() {
           }}
         />
         <Routes>
-          <Route path="/" element={
+          {/* La portada y el link de cada evento comparten página: no se recarga al abrir uno */}
+          <Route element={
             <>
               <Navbar />
               <Home />
               <Footer />
+              <Outlet />
             </>
-          } />
+          }>
+            <Route path="/" element={null} />
+            <Route path="/evento/:slug" element={null} />
+          </Route>
           <Route path="/fran/login" element={<AdminLogin />} />
           <Route path="/fran" element={
             <ProtectedRoute role="admin">
