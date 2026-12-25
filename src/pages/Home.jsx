@@ -12,7 +12,7 @@ function HowItWorks() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 })
   const steps = [
     { icon: '🎫', num: '01', title: 'Elige tu concierto', desc: 'Explora los eventos disponibles y elige el que más te guste.' },
-    { icon: '💳', num: '02', title: 'Reserva tu cupo', desc: 'Paga con Mercado Pago o transferencia bancaria de forma segura.' },
+    { icon: '💳', num: '02', title: 'Reserva tu cupo', desc: 'Paga con tarjeta de débito o crédito de forma segura a través de Mercado Pago.' },
     { icon: '📲', num: '03', title: 'Recibe tu ticket QR', desc: 'Te llega por email un ticket personalizado con QR.' },
     { icon: '🚐', num: '04', title: '¡Sube a la van!', desc: 'El chofer escanea tu QR y partes al concierto sin complicaciones.' },
   ]

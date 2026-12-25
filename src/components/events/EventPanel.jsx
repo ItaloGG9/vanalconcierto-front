@@ -1,19 +1,11 @@
 import { useState, useRef } from 'react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { X, Calendar, MapPin, Minus, Plus, Copy, Check, ExternalLink } from 'lucide-react'
-import { createTransferBooking, createMPBooking } from '../../services/api'
+import { X, Calendar, MapPin, Minus, Plus } from 'lucide-react'
+import { createMPBooking } from '../../services/api'
 import PassengerForm from '../PassengerForm'
 import toast from 'react-hot-toast'
 import './EventPanel.css'
-
-const BANK_ACCOUNTS = [
-  { bank: 'Mercado Pago', icon: '💳', type: 'Cuenta Vista',     account: '1050518507',     rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Tenpo',        icon: '📱', type: 'Cuenta Vista',     account: '111110268196',   rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Santander',    icon: '🏦', type: 'Cuenta Corriente', account: '000071837424',   rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Falabella',    icon: '🏦', type: 'Cuenta Corriente', account: '1-999-689476-6', rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Banco Estado', icon: '🏛️', type: 'Cuenta RUT',      account: '10.268.196-7',   rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com', note: 'Si tienes problemas al transferir, intenta con otra cuenta.' },
-]
 
 const TRIP_OPTIONS = [
   { id: 'round_trip',    label: 'Ida y vuelta', icon: '🔄' },
@@ -25,12 +17,8 @@ export default function EventPanel({ event, onClose }) {
   const [qty, setQty]             = useState(1)
   const [tripType, setTripType]   = useState('round_trip')
   const [paymentPlan, setPaymentPlan] = useState('100%')
-  const [payMethod, setPayMethod] = useState(null)   // 'transfer' | 'mercadopago'
   const [step, setStep]           = useState('info')
   const [loading, setLoading]     = useState(false)
-  const [transferResult, setTransferResult] = useState(null)
-  const [copiedIndex, setCopiedIndex] = useState(null)
-  const [selectedBank, setSelectedBank] = useState(0)
   const passengerFormRef = useRef(null)
 
   const isOneWay  = tripType === 'outbound_only' || tripType === 'return_only'
@@ -43,13 +31,6 @@ export default function EventPanel({ event, onClose }) {
   const hasOffer  = event.original_price && event.original_price > event.price
   const discount  = hasOffer ? Math.round((1 - event.price / event.original_price) * 100) : null
 
-  const copyBank = (acc, index) => {
-    const text = `Banco: ${acc.bank}\nTipo: ${acc.type}\nCuenta: ${acc.account}\nRUT: ${acc.rut}\nNombre: ${acc.name}\nEmail: ${acc.email}\nMonto a pagar: $${toPay.toLocaleString('es-CL')} CLP`
-    navigator.clipboard.writeText(text)
-    setCopiedIndex(index)
-    setTimeout(() => setCopiedIndex(null), 2000)
-  }
-
   const handleSubmit = async () => {
     if (!passengerFormRef.current?.isValid()) {
       toast.error('Completa todos los campos de los pasajeros')
@@ -59,35 +40,18 @@ export default function EventPanel({ event, onClose }) {
     setLoading(true)
 
     try {
-      // ── Mercado Pago: crear preferencia por el monto exacto (50% o 100%) ──
-      if (payMethod === 'mercadopago') {
-        const payload = {
-          event_id: event.id,
-          passengers,
-          payment_method: 'mercadopago',
-          payment_plan: paymentPlan,
-          trip_type: tripType,
-          toPay,          // monto real a cobrar ahora
-          notification_method: 'email'
-        }
-        const res = await createMPBooking(payload)
-        // Redirigir a checkout de MP
-        window.location.href = res.data.init_point
-        return
-      }
-
-      // ── Transferencia ─────────────────────────────────────────────────────
-      const payload = {
+      // Mercado Pago cobra el monto exacto (50% o 100%), con débito o crédito
+      const res = await createMPBooking({
         event_id: event.id,
         passengers,
-        payment_method: 'transfer',
+        payment_method: 'mercadopago',
         payment_plan: paymentPlan,
         trip_type: tripType,
+        toPay,          // monto real a cobrar ahora
         notification_method: 'email'
-      }
-      const res = await createTransferBooking(payload)
-      setTransferResult(res.data)
-      setStep('success')
+      })
+      // Redirigir a checkout de MP
+      window.location.href = res.data.init_point
 
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Error al procesar')
@@ -187,35 +151,22 @@ export default function EventPanel({ event, onClose }) {
         </div>
 
         <div className="epanel__section-title">Forma de pago</div>
-        <div className="epanel__methods">
-          <button
-            type="button"
-            className={`epanel__method ${payMethod === 'transfer' ? 'epanel__method--active' : ''}`}
-            onClick={(e) => { e.preventDefault(); setPayMethod('transfer') }}
-          >
-            <span style={{fontSize:'20px'}}>🏦</span>
-            <div>
-              <div className="epanel__method-name">Transferencia bancaria</div>
-              <div className="epanel__method-desc">Múltiples bancos disponibles</div>
+        <div className="epanel__mp">
+          <span className="epanel__mp-icon">💳</span>
+          <div>
+            <div className="epanel__mp-title">Tarjeta de débito o crédito</div>
+            <div className="epanel__mp-desc">Pago seguro a través de Mercado Pago</div>
+            <div className="epanel__mp-tags">
+              <span>Débito</span>
+              <span>Crédito</span>
+              <span>Saldo Mercado Pago</span>
             </div>
-          </button>
-          <button
-            type="button"
-            className={`epanel__method ${payMethod === 'mercadopago' ? 'epanel__method--active' : ''}`}
-            onClick={(e) => { e.preventDefault(); setPayMethod('mercadopago') }}
-          >
-            <span style={{fontSize:'20px'}}>💳</span>
-            <div>
-              <div className="epanel__method-name">Mercado Pago</div>
-              <div className="epanel__method-desc">Tarjeta, débito o saldo MP</div>
-            </div>
-          </button>
+          </div>
         </div>
 
         <button
           type="button"
           className="epanel__next-btn"
-          disabled={!payMethod}
           onClick={(e) => { e.preventDefault(); setStep('form') }}
         >
           Continuar →
@@ -261,74 +212,11 @@ export default function EventPanel({ event, onClose }) {
         disabled={loading}
         style={{ marginTop: '24px' }}
       >
-        {loading ? 'Procesando...' : payMethod === 'mercadopago' ? `Ir a pagar $${toPay.toLocaleString('es-CL')} con MP →` : 'Confirmar reserva →'}
+        {loading ? 'Procesando...' : `Pagar $${toPay.toLocaleString('es-CL')} con débito o crédito →`}
       </button>
-    </div>
-  )
-
-  // ── PASO 3: ÉXITO ─────────────────────────────────────────────────────────
-  const renderSuccess = () => (
-    <div className="epanel__body epanel__success">
-      <div className="epanel__success-icon">⏳</div>
-      <h2>¡Reserva confirmada!</h2>
-      <p>Tienes entre <strong>24 a 48 horas</strong> para que revisen tu pago de <strong>${toPay.toLocaleString('es-CL')} CLP</strong>. Una vez confirmado recibirás tus tickets QR.</p>
-
-      {payMethod === 'transfer' && (
-        <>
-          <div className="epanel__section-title" style={{marginTop:'20px'}}>Elige tu banco</div>
-          <div className="epanel__bank-tabs">
-            {BANK_ACCOUNTS.map((acc, i) => (
-              <button key={i} type="button"
-                className={`epanel__bank-tab ${selectedBank === i ? 'epanel__bank-tab--active' : ''}`}
-                onClick={() => setSelectedBank(i)}
-              >
-                {acc.icon} {acc.bank}
-              </button>
-            ))}
-          </div>
-          <div className="epanel__bank-card">
-            <div className="epanel__bank-card-header">
-              <div>
-                <div className="epanel__bank-card-name">{BANK_ACCOUNTS[selectedBank].bank}</div>
-                <div className="epanel__bank-card-type">{BANK_ACCOUNTS[selectedBank].type}</div>
-              </div>
-              <button type="button"
-                className={`epanel__copy-btn ${copiedIndex === selectedBank ? 'epanel__copy-btn--done' : ''}`}
-                onClick={() => copyBank(BANK_ACCOUNTS[selectedBank], selectedBank)}
-              >
-                {copiedIndex === selectedBank ? <><Check size={13}/> Copiado</> : <><Copy size={13}/> Copiar</>}
-              </button>
-            </div>
-            <div className="epanel__bank-rows">
-              <div className="epanel__bank-row"><span>Nombre</span><strong>{BANK_ACCOUNTS[selectedBank].name}</strong></div>
-              <div className="epanel__bank-row"><span>RUT</span><strong>{BANK_ACCOUNTS[selectedBank].rut}</strong></div>
-              <div className="epanel__bank-row"><span>Tipo</span><strong>{BANK_ACCOUNTS[selectedBank].type}</strong></div>
-              <div className="epanel__bank-row"><span>N° Cuenta</span><strong>{BANK_ACCOUNTS[selectedBank].account}</strong></div>
-              <div className="epanel__bank-row"><span>Email</span><strong>{BANK_ACCOUNTS[selectedBank].email}</strong></div>
-              <div className="epanel__bank-row epanel__bank-row--amount">
-                <span>Monto a transferir</span>
-                <strong>${toPay.toLocaleString('es-CL')} CLP</strong>
-              </div>
-            </div>
-            {BANK_ACCOUNTS[selectedBank].note && (
-              <div className="epanel__bank-note">⚠️ {BANK_ACCOUNTS[selectedBank].note}</div>
-            )}
-          </div>
-        </>
-      )}
-
-      <a href="https://wa.me/56954084889" target="_blank" rel="noreferrer" className="epanel__wa-btn">
-        💬 Enviar comprobante por WhatsApp
-      </a>
-
-      <p className="epanel__success-hint">
-        {paymentPlan === '50%'
-          ? 'El resto lo pagas directamente al conductor durante el viaje.'
-          : 'Recibirás tus tickets QR una vez confirmado el pago.'
-        }
+      <p className="epanel__mp-hint">
+        Te llevaremos a Mercado Pago para pagar con tu tarjeta de débito o crédito.
       </p>
-
-      <button type="button" className="epanel__next-btn" onClick={onClose}>Cerrar</button>
     </div>
   )
 
@@ -338,7 +226,6 @@ export default function EventPanel({ event, onClose }) {
         <button type="button" className="epanel__close" onClick={onClose} aria-label="Cerrar"><X size={20} /></button>
         {step === 'info'    && renderInfo()}
         {step === 'form'    && renderForm()}
-        {step === 'success' && renderSuccess()}
       </div>
     </div>
   )
