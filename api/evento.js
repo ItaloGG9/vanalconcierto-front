@@ -11,6 +11,7 @@ export default async function handler(req, res) {
     const page = await fetch(`${origin}/index.html`, { signal: AbortSignal.timeout(5000) })
     if (!page.ok) throw new Error(`index.html respondió ${page.status}`)
     html = await page.text()
+    if (!html.includes('id="root"')) throw new Error('index.html no es la web')
   } catch (e) {
     console.error('evento: no se pudo leer index.html', e)
     res.setHeader('Cache-Control', 'no-store')
