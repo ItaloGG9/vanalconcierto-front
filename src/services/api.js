@@ -32,6 +32,7 @@ export const getEvent = (id) => api.get(`/events/${id}`)
 
 // ── Bookings ─────────────────────────────────────────────────
 export const createMPBooking = (data) => api.post('/bookings/mercadopago', data)
+export const createTransferBooking = (data) => api.post('/bookings/transfer', data)
 export const getPickupPoints = () => api.get('/bookings/pickup-points')
 
 // ── Auth ──────────────────────────────────────────────────────
