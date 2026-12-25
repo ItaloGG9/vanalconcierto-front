@@ -33,7 +33,7 @@ function TransferModal({ onClose }) {
   }
 
   return (
-    <div className="transfer-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="transfer-overlay">
       <div className="transfer-modal">
         <div className="transfer-modal__header">
           <h2>💸 Datos de transferencia</h2>
@@ -78,7 +78,7 @@ function TransferModal({ onClose }) {
 
 function PickupModal({ onClose }) {
   return (
-    <div className="transfer-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="transfer-overlay">
       <div className="transfer-modal">
         <div className="transfer-modal__header">
           <h2>📍 Puntos de recogida</h2>

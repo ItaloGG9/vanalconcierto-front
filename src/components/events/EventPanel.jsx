@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale'
 import { X, Calendar, MapPin, Minus, Plus, Copy, Check, ExternalLink } from 'lucide-react'
 import { createTransferBooking, createMPBooking } from '../../services/api'
 import PassengerForm from '../PassengerForm'
+import { useCloseGuard } from '../ui/useCloseGuard'
 import toast from 'react-hot-toast'
 import './EventPanel.css'
 
@@ -32,6 +33,12 @@ export default function EventPanel({ event, onClose }) {
   const [copiedIndex, setCopiedIndex] = useState(null)
   const [selectedBank, setSelectedBank] = useState(0)
   const passengerFormRef = useRef(null)
+  // Solo pregunta al cerrar si ya se escribieron datos de pasajeros
+  const { requestClose, closeDialog } = useCloseGuard(
+    () => step === 'form' && !!passengerFormRef.current?.getPassengers().some(p =>
+      [p.full_name, p.email, p.phone, p.pickup_point, p.return_point].some(Boolean)),
+    onClose
+  )
 
   const isOneWay  = tripType === 'outbound_only' || tripType === 'return_only'
   const unitPrice = isOneWay && event.price_one_way ? Number(event.price_one_way) : Number(event.price)
@@ -344,8 +351,9 @@ export default function EventPanel({ event, onClose }) {
 
   return (
     <div className="epanel-overlay">
+      {closeDialog}
       <div className="epanel">
-        <button type="button" className="epanel__close" onClick={onClose} aria-label="Cerrar"><X size={20} /></button>
+        <button type="button" className="epanel__close" onClick={requestClose} aria-label="Cerrar"><X size={20} /></button>
         {step === 'info'    && renderInfo()}
         {step === 'form'    && renderForm()}
         {step === 'success' && renderSuccess()}

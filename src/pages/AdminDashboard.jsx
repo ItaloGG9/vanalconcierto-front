@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useAuthStore } from '../store/authStore'
 import {
   adminGetBookings, adminConfirmTransfer,
@@ -21,6 +21,7 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import BookingPassengersManager from '../components/BookingPassengersManager'
 import PickupTimeSelector from '../components/PickupTimeSelector'
+import { useCloseGuard } from '../components/ui/useCloseGuard'
 import '../components/PickupTimeSelector.css'
 import './AdminDashboard.css'
 
@@ -138,6 +139,8 @@ function ManualPassengerModal({ events, onClose, onSaved }) {
     total_price: '', paid_amount: '', quantity: 1,
   })
   const [saving, setSaving] = useState(false)
+  const initialForm = useRef(form)
+  const { requestClose, closeDialog } = useCloseGuard(() => JSON.stringify(form) !== JSON.stringify(initialForm.current), onClose)
 
   const save = async () => {
     if (!form.event_id || !form.customer_name || !form.customer_phone) {
@@ -178,11 +181,12 @@ function ManualPassengerModal({ events, onClose, onSaved }) {
   }
 
   return (
-    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay">
+      {closeDialog}
       <div className="modal-card modal-card--wide">
         <div className="modal-header">
           <h3>➕ Reserva manual</h3>
-          <button className="modal-close" onClick={onClose}><X size={20} /></button>
+          <button className="modal-close" onClick={requestClose} aria-label="Cerrar"><X size={20} /></button>
         </div>
         <div className="modal-body">
           <div className="adm-form-grid">
@@ -228,7 +232,7 @@ function ManualPassengerModal({ events, onClose, onSaved }) {
           </div>
         </div>
         <div className="modal-footer">
-          <button className="adm-btn adm-btn--ghost" onClick={onClose}>Cancelar</button>
+          <button className="adm-btn adm-btn--ghost" onClick={requestClose}>Cancelar</button>
           <button className="adm-btn adm-btn--primary" onClick={save} disabled={saving}>{saving ? 'Guardando...' : 'Crear reserva'}</button>
         </div>
       </div>
@@ -239,6 +243,7 @@ function ManualPassengerModal({ events, onClose, onSaved }) {
 function CancelBookingModal({ booking, onClose, onCancelled }) {
   const [reason, setReason] = useState('')
   const [saving, setSaving] = useState(false)
+  const { requestClose, closeDialog } = useCloseGuard(() => reason.trim() !== '', onClose)
   const paid = Number(booking.paid_amount ?? booking.total_price)
 
   const cancel = async () => {
@@ -256,11 +261,12 @@ function CancelBookingModal({ booking, onClose, onCancelled }) {
   }
 
   return (
-    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay">
+      {closeDialog}
       <div className="modal-card">
         <div className="modal-header">
           <h3>❌ Cancelar reserva</h3>
-          <button className="modal-close" onClick={onClose}><X size={20} /></button>
+          <button className="modal-close" onClick={requestClose} aria-label="Cerrar"><X size={20} /></button>
         </div>
         <div className="modal-body">
           <div style={{background:'var(--bg-2)',borderRadius:'10px',padding:'16px',marginBottom:'20px'}}>
@@ -288,7 +294,7 @@ function CancelBookingModal({ booking, onClose, onCancelled }) {
           )}
         </div>
         <div className="modal-footer">
-          <button className="adm-btn adm-btn--ghost" onClick={onClose}>Volver</button>
+          <button className="adm-btn adm-btn--ghost" onClick={requestClose}>Volver</button>
           <button className="adm-btn adm-btn--danger" onClick={cancel} disabled={saving}>
             {saving ? 'Cancelando...' : '❌ Confirmar cancelación'}
           </button>
@@ -639,6 +645,8 @@ function EventFormModal({ editing, initialDate, onClose, onSaved }) {
   })
   const [imageFile, setImageFile] = useState(null)
   const [saving, setSaving] = useState(false)
+  const initialForm = useRef(form)
+  const { requestClose, closeDialog } = useCloseGuard(() => !!imageFile || JSON.stringify(form) !== JSON.stringify(initialForm.current), onClose)
   const today = toLocalInputValue(new Date().toISOString())
   const soldNow = Number(editing?.sold_tickets ?? 0)
   const availableNow = editing?.available_capacity ?? ((editing?.total_capacity ?? 0) - soldNow)
@@ -660,11 +668,12 @@ function EventFormModal({ editing, initialDate, onClose, onSaved }) {
   }
 
   return (
-    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay">
+      {closeDialog}
       <div className="modal-card modal-card--wide">
         <div className="modal-header">
           <h3>{editing ? `Editar: ${editing.title}` : 'Nuevo evento'}</h3>
-          <button className="modal-close" onClick={onClose}><X size={20} /></button>
+          <button className="modal-close" onClick={requestClose} aria-label="Cerrar"><X size={20} /></button>
         </div>
         <div className="modal-body">
           <div className="adm-form-grid">
@@ -703,7 +712,7 @@ function EventFormModal({ editing, initialDate, onClose, onSaved }) {
           </div>
         </div>
         <div className="modal-footer">
-          <button className="adm-btn adm-btn--ghost" onClick={onClose}>Cancelar</button>
+          <button className="adm-btn adm-btn--ghost" onClick={requestClose}>Cancelar</button>
           <button className="adm-btn adm-btn--primary" onClick={save} disabled={saving}>{saving ? 'Guardando...' : (editing ? 'Actualizar' : 'Crear evento')}</button>
         </div>
       </div>
@@ -730,7 +739,7 @@ function AssignVanModal({ event, onClose, onAssigned }) {
     catch (e) { toast.error('Error desasignando van') }
   }
   return (
-    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-overlay">
       <div className="modal-card">
         <div className="modal-header">
           <h3>Asignar vans al evento</h3>
@@ -933,7 +942,7 @@ function CalendarTab({ onViewEvent }) {
       </div>
 
       {selected && (
-        <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && setSelected(null)}>
+        <div className="modal-overlay">
           <div className="modal-card">
             <div className="modal-header">
               <h3>{selected.title}</h3>

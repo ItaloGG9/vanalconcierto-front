@@ -1,0 +1,34 @@
+.close-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.7);
+}
+.close-guard__card {
+  width: 100%;
+  max-width: 380px;
+  padding: 24px;
+  background: #16161f;
+  border: 1px solid var(--border-2);
+  border-radius: 16px;
+  color: var(--text);
+  text-align: center;
+}
+.close-guard__card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+.close-guard__card p { margin: 0 0 20px; font-size: 14px; color: rgba(255, 255, 255, 0.7); }
+.close-guard__actions { display: flex; gap: 10px; }
+.close-guard__btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.close-guard__btn--keep { background: var(--accent); border: 1px solid var(--accent); color: #111; }
+.close-guard__btn--discard { background: transparent; border: 1px solid #ef4444; color: #ef4444; }
