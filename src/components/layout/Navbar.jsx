@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { Menu, X, Copy, Check, CreditCard, MapPin } from 'lucide-react'
+import { BANK_ACCOUNT as acc } from '../../utils/bankAccount'
 import './Navbar.css'
-
-const BANK_ACCOUNTS = [
-  { bank: 'Mercado Pago', icon: '💳', type: 'Cuenta Vista',     account: '1050518507',    rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Tenpo',        icon: '📱', type: 'Cuenta Vista',     account: '111110268196',  rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Banco Santander', icon: '🏦', type: 'Cuenta Corriente', account: '000071837424', rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Banco Falabella', icon: '🏦', type: 'Cuenta Corriente', account: '1-999-689476-6', rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Banco Estado',  icon: '🏛️', type: 'Cuenta RUT',      account: '10.268.196-7',  rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com', note: 'Si tienes problemas al transferir, intenta con otra cuenta.' },
-]
 
 const PICKUP_POINTS = [
   { name: 'Peñablanca – Líder, Manuel Montt',               maps: 'https://maps.app.goo.gl/o1vn2wpjFvseqtwAA' },
@@ -23,13 +16,13 @@ const PICKUP_POINTS = [
 ]
 
 function TransferModal({ onClose }) {
-  const [copiedIndex, setCopiedIndex] = useState(null)
+  const [copied, setCopied] = useState(false)
 
-  const copyAll = (acc, index) => {
+  const copyAll = () => {
     const text = `Banco: ${acc.bank}\nTipo: ${acc.type}\nCuenta: ${acc.account}\nRUT: ${acc.rut}\nNombre: ${acc.name}\nEmail: ${acc.email}`
     navigator.clipboard.writeText(text)
-    setCopiedIndex(index)
-    setTimeout(() => setCopiedIndex(null), 2000)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   return (
@@ -40,33 +33,30 @@ function TransferModal({ onClose }) {
           <button className="transfer-modal__close" onClick={onClose}><X size={20} /></button>
         </div>
         <p className="transfer-modal__sub">
-          Transfiere el monto exacto a cualquiera de estas cuentas y envíanos el comprobante por WhatsApp.
+          Transfiere el monto exacto a esta cuenta de Mercado Pago y envíanos el comprobante por WhatsApp.
         </p>
         <div className="transfer-modal__accounts">
-          {BANK_ACCOUNTS.map((acc, i) => (
-            <div key={i} className="transfer-account">
-              <div className="transfer-account__header">
-                <span className="transfer-account__icon">{acc.icon}</span>
-                <div>
-                  <div className="transfer-account__bank">{acc.bank}</div>
-                  <div className="transfer-account__type">{acc.type}</div>
-                </div>
-                <button
-                  className={`transfer-account__copy ${copiedIndex === i ? 'transfer-account__copy--done' : ''}`}
-                  onClick={() => copyAll(acc, i)}
-                >
-                  {copiedIndex === i ? <><Check size={13} /> Copiado</> : <><Copy size={13} /> Copiar</>}
-                </button>
+          <div className="transfer-account">
+            <div className="transfer-account__header">
+              <span className="transfer-account__icon">{acc.icon}</span>
+              <div>
+                <div className="transfer-account__bank">{acc.bank}</div>
+                <div className="transfer-account__type">{acc.type}</div>
               </div>
-              <div className="transfer-account__rows">
-                <div className="transfer-account__row"><span>Nombre</span><strong>{acc.name}</strong></div>
-                <div className="transfer-account__row"><span>RUT</span><strong>{acc.rut}</strong></div>
-                <div className="transfer-account__row"><span>N° Cuenta</span><strong>{acc.account}</strong></div>
-                <div className="transfer-account__row"><span>Email</span><strong>{acc.email}</strong></div>
-              </div>
-              {acc.note && <div className="transfer-account__note">⚠️ {acc.note}</div>}
+              <button
+                className={`transfer-account__copy ${copied ? 'transfer-account__copy--done' : ''}`}
+                onClick={copyAll}
+              >
+                {copied ? <><Check size={13} /> Copiado</> : <><Copy size={13} /> Copiar</>}
+              </button>
             </div>
-          ))}
+            <div className="transfer-account__rows">
+              <div className="transfer-account__row"><span>Nombre</span><strong>{acc.name}</strong></div>
+              <div className="transfer-account__row"><span>RUT</span><strong>{acc.rut}</strong></div>
+              <div className="transfer-account__row"><span>N° Cuenta</span><strong>{acc.account}</strong></div>
+              <div className="transfer-account__row"><span>Email</span><strong>{acc.email}</strong></div>
+            </div>
+          </div>
         </div>
         <a href="https://wa.me/56954084889" target="_blank" rel="noreferrer" className="transfer-modal__wa">
           💬 Enviar comprobante por WhatsApp

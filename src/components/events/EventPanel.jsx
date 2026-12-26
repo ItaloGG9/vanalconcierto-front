@@ -5,16 +5,9 @@ import { X, Calendar, MapPin, Building2, Minus, Plus, Copy, Check, ExternalLink 
 import { createTransferBooking, createMPBooking } from '../../services/api'
 import PassengerForm from '../PassengerForm'
 import { useCloseGuard } from '../ui/useCloseGuard'
+import { BANK_ACCOUNT as acc } from '../../utils/bankAccount'
 import toast from 'react-hot-toast'
 import './EventPanel.css'
-
-const BANK_ACCOUNTS = [
-  { bank: 'Mercado Pago', icon: '💳', type: 'Cuenta Vista',     account: '1050518507',     rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Tenpo',        icon: '📱', type: 'Cuenta Vista',     account: '111110268196',   rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Santander',    icon: '🏦', type: 'Cuenta Corriente', account: '000071837424',   rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Falabella',    icon: '🏦', type: 'Cuenta Corriente', account: '1-999-689476-6', rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com' },
-  { bank: 'Banco Estado', icon: '🏛️', type: 'Cuenta RUT',      account: '10.268.196-7',   rut: '10.268.196-7', name: 'Edith Francesca Constenla Azúa', email: 'fconsten@gmail.com', note: 'Si tienes problemas al transferir, intenta con otra cuenta.' },
-]
 
 const TRIP_OPTIONS = [
   { id: 'round_trip',    label: 'Ida y vuelta', icon: '🔄' },
@@ -30,8 +23,7 @@ export default function EventPanel({ event, onClose }) {
   const [step, setStep]           = useState('info')
   const [loading, setLoading]     = useState(false)
   const [transferResult, setTransferResult] = useState(null)
-  const [copiedIndex, setCopiedIndex] = useState(null)
-  const [selectedBank, setSelectedBank] = useState(0)
+  const [copied, setCopied] = useState(false)
   const passengerFormRef = useRef(null)
   // Solo pregunta al cerrar si ya se escribieron datos de pasajeros
   const { requestClose, closeDialog } = useCloseGuard(
@@ -50,11 +42,11 @@ export default function EventPanel({ event, onClose }) {
   const hasOffer  = event.original_price && event.original_price > event.price
   const discount  = hasOffer ? Math.round((1 - event.price / event.original_price) * 100) : null
 
-  const copyBank = (acc, index) => {
+  const copyBank = () => {
     const text = `Banco: ${acc.bank}\nTipo: ${acc.type}\nCuenta: ${acc.account}\nRUT: ${acc.rut}\nNombre: ${acc.name}\nEmail: ${acc.email}\nMonto a pagar: $${toPay.toLocaleString('es-CL')} CLP`
     navigator.clipboard.writeText(text)
-    setCopiedIndex(index)
-    setTimeout(() => setCopiedIndex(null), 2000)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
   const handleSubmit = async () => {
@@ -222,7 +214,7 @@ export default function EventPanel({ event, onClose }) {
             <span style={{fontSize:'20px'}}>🏦</span>
             <div>
               <div className="epanel__method-name">Transferencia bancaria</div>
-              <div className="epanel__method-desc">Múltiples bancos disponibles</div>
+              <div className="epanel__method-desc">A nuestra cuenta de Mercado Pago</div>
             </div>
           </button>
         </div>
@@ -295,44 +287,31 @@ export default function EventPanel({ event, onClose }) {
 
       {payMethod === 'transfer' && (
         <>
-          <div className="epanel__section-title" style={{marginTop:'20px'}}>Elige tu banco</div>
-          <div className="epanel__bank-tabs">
-            {BANK_ACCOUNTS.map((acc, i) => (
-              <button key={i} type="button"
-                className={`epanel__bank-tab ${selectedBank === i ? 'epanel__bank-tab--active' : ''}`}
-                onClick={() => setSelectedBank(i)}
-              >
-                {acc.icon} {acc.bank}
-              </button>
-            ))}
-          </div>
+          <div className="epanel__section-title" style={{marginTop:'20px'}}>Datos para transferir</div>
           <div className="epanel__bank-card">
             <div className="epanel__bank-card-header">
               <div>
-                <div className="epanel__bank-card-name">{BANK_ACCOUNTS[selectedBank].bank}</div>
-                <div className="epanel__bank-card-type">{BANK_ACCOUNTS[selectedBank].type}</div>
+                <div className="epanel__bank-card-name">{acc.bank}</div>
+                <div className="epanel__bank-card-type">{acc.type}</div>
               </div>
               <button type="button"
-                className={`epanel__copy-btn ${copiedIndex === selectedBank ? 'epanel__copy-btn--done' : ''}`}
-                onClick={() => copyBank(BANK_ACCOUNTS[selectedBank], selectedBank)}
+                className={`epanel__copy-btn ${copied ? 'epanel__copy-btn--done' : ''}`}
+                onClick={copyBank}
               >
-                {copiedIndex === selectedBank ? <><Check size={13}/> Copiado</> : <><Copy size={13}/> Copiar</>}
+                {copied ? <><Check size={13}/> Copiado</> : <><Copy size={13}/> Copiar</>}
               </button>
             </div>
             <div className="epanel__bank-rows">
-              <div className="epanel__bank-row"><span>Nombre</span><strong>{BANK_ACCOUNTS[selectedBank].name}</strong></div>
-              <div className="epanel__bank-row"><span>RUT</span><strong>{BANK_ACCOUNTS[selectedBank].rut}</strong></div>
-              <div className="epanel__bank-row"><span>Tipo</span><strong>{BANK_ACCOUNTS[selectedBank].type}</strong></div>
-              <div className="epanel__bank-row"><span>N° Cuenta</span><strong>{BANK_ACCOUNTS[selectedBank].account}</strong></div>
-              <div className="epanel__bank-row"><span>Email</span><strong>{BANK_ACCOUNTS[selectedBank].email}</strong></div>
+              <div className="epanel__bank-row"><span>Nombre</span><strong>{acc.name}</strong></div>
+              <div className="epanel__bank-row"><span>RUT</span><strong>{acc.rut}</strong></div>
+              <div className="epanel__bank-row"><span>Tipo</span><strong>{acc.type}</strong></div>
+              <div className="epanel__bank-row"><span>N° Cuenta</span><strong>{acc.account}</strong></div>
+              <div className="epanel__bank-row"><span>Email</span><strong>{acc.email}</strong></div>
               <div className="epanel__bank-row epanel__bank-row--amount">
                 <span>Monto a transferir</span>
                 <strong>${toPay.toLocaleString('es-CL')} CLP</strong>
               </div>
             </div>
-            {BANK_ACCOUNTS[selectedBank].note && (
-              <div className="epanel__bank-note">⚠️ {BANK_ACCOUNTS[selectedBank].note}</div>
-            )}
           </div>
         </>
       )}
