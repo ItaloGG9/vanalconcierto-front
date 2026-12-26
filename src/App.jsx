@@ -4,6 +4,7 @@ import { HelmetProvider } from 'react-helmet-async'
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
 import Home from './pages/Home'
+import Faq from './pages/Faq'
 import AdminLogin from './pages/AdminLogin'
 import AdminDashboard from './pages/AdminDashboard'
 import ProtectedRoute from './components/ui/ProtectedRoute'
@@ -63,6 +64,7 @@ export default function App() {
             <Route path="/" element={null} />
             <Route path="/evento/:slug" element={null} />
           </Route>
+          <Route path="/preguntas-frecuentes" element={<><Navbar /><Faq /><Footer /></>} />
           <Route path="/fran/login" element={<AdminLogin />} />
           <Route path="/fran" element={
             <ProtectedRoute role="admin">

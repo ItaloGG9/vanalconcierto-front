@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Menu, X, Copy, Check, CreditCard, MapPin } from 'lucide-react'
 import { BANK_ACCOUNT as acc } from '../../utils/bankAccount'
+import { FAQ_PATH } from '../../utils/faq'
 import './Navbar.css'
 
 const PICKUP_POINTS = [
@@ -105,12 +107,16 @@ export default function Navbar() {
   const [showTransfer, setShowTransfer] = useState(false)
   const [showPickup, setShowPickup] = useState(false)
 
+  const navigate = useNavigate()
+
   const scrollToSection = (id) => {
     const element = document.getElementById(id)
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' })
-      setMobileMenuOpen(false)
+    } else {
+      navigate('/', { state: { scrollTo: id } })
     }
+    setMobileMenuOpen(false)
   }
 
   return (
@@ -125,6 +131,7 @@ export default function Navbar() {
           <div className="navbar__menu">
             <button onClick={() => scrollToSection('eventos')} className="navbar__link">Eventos</button>
             <button onClick={() => scrollToSection('como-funciona')} className="navbar__link">¿Cómo funciona?</button>
+            <Link to={FAQ_PATH} className="navbar__link">Preguntas frecuentes</Link>
             <button onClick={() => scrollToSection('contacto')} className="navbar__link">Contacto</button>
             <button onClick={() => setShowPickup(true)} className="navbar__link navbar__link--pickup">
               <MapPin size={15} /> Puntos de recogida
@@ -143,6 +150,7 @@ export default function Navbar() {
           <div className="navbar__mobile-menu">
             <button onClick={() => scrollToSection('eventos')} className="navbar__mobile-link">Eventos</button>
             <button onClick={() => scrollToSection('como-funciona')} className="navbar__mobile-link">¿Cómo funciona?</button>
+            <Link to={FAQ_PATH} onClick={() => setMobileMenuOpen(false)} className="navbar__mobile-link">Preguntas frecuentes</Link>
             <button onClick={() => scrollToSection('contacto')} className="navbar__mobile-link">Contacto</button>
             <button onClick={() => { setShowPickup(true); setMobileMenuOpen(false) }} className="navbar__mobile-link navbar__mobile-link--pickup">
               📍 Puntos de recogida

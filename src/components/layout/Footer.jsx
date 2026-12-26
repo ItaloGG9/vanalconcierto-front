@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { FAQ_PATH } from '../../utils/faq'
 import './Footer.css'
 
 export default function Footer() {
@@ -13,7 +15,7 @@ export default function Footer() {
   <p>Tu van al concierto más cercano.</p>
 </div>
         <div className="footer__copy">
-          © {new Date().getFullYear()} VanAlConcierto. Todos los derechos reservados. | <a href="/privacy">Política de Privacidad</a> | <a href="/terms">Términos de Servicio</a>
+          © {new Date().getFullYear()} VanAlConcierto. Todos los derechos reservados. | <Link to={FAQ_PATH}>Preguntas frecuentes</Link> | <a href="/privacy">Política de Privacidad</a> | <a href="/terms">Términos de Servicio</a>
         </div>
       </div>
     </footer>

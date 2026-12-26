@@ -435,3 +435,11 @@
   flex-shrink: 0;
 }
 .pickup-selector__maps-btn:hover { opacity: 1; }
+/* Menú: textos en una sola línea; si no caben, se usa el menú desplegable */
+.navbar__link { white-space: nowrap; }
+@media (max-width: 1250px) { .navbar__menu { gap: 20px; } }
+@media (max-width: 1180px) {
+  .navbar__menu { display: none; }
+  .navbar__mobile-toggle { display: block; }
+  .navbar__mobile-menu { display: flex; }
+}

@@ -7,6 +7,7 @@ import Hero from '../components/layout/Hero'
 import EventCard from '../components/events/EventCard'
 import EventPanel from '../components/events/EventPanel'
 import SocialSection from '../components/sections/SocialSection'
+import FaqPreview from '../components/sections/FaqPreview'
 import toast from 'react-hot-toast'
 import './Home.css'
 
@@ -113,6 +114,12 @@ export default function Home() {
     if (eventNotFound) document.getElementById('eventos')?.scrollIntoView()
   }, [eventNotFound])
 
+  // Viene de otra página pidiendo una sección (menú): se espera a los eventos para no quedar corridos
+  const scrollTo = location.state?.scrollTo
+  useEffect(() => {
+    if (scrollTo && !loading) document.getElementById(scrollTo)?.scrollIntoView()
+  }, [scrollTo, loading])
+
   useEffect(() => { setPage(1) }, [activeGenre, search])
 
   const filteredEvents = events
@@ -138,7 +145,7 @@ export default function Home() {
               Próximos viajes
             </span>
             <h2 className="events-section__title">Eventos disponibles</h2>
-            <p className="events-section__sub">Todos los viajes incluyen ida y vuelta. Precio por persona.</p>
+            <p className="events-section__sub">Ida y vuelta, solo ida o solo regreso. Precio por persona.</p>
           </div>
 
           {eventNotFound && (
@@ -254,6 +261,8 @@ export default function Home() {
 
       {/* ← NUEVA SECCIÓN: Reseñas + Instagram */}
       <SocialSection />
+
+      <FaqPreview />
 
       <ContactSection />
 

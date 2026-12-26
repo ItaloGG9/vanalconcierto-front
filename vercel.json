@@ -9,6 +9,10 @@
       "dest": "/api/sitemap"
     },
     {
+      "src": "/preguntas-frecuentes/?",
+      "dest": "/preguntas-frecuentes.html"
+    },
+    {
       "handle": "filesystem"
     },
     {

@@ -183,7 +183,7 @@ export default function EventPanel({ event, onClose }) {
             >
               <div className="epanel__plan-title">✌️ Pago en 2 partes</div>
               <div className="epanel__plan-amount">${Math.round(total * 0.5).toLocaleString('es-CL')} CLP ahora</div>
-              <div className="epanel__plan-desc">El resto durante el viaje</div>
+              <div className="epanel__plan-desc">El resto antes de llegar al recinto</div>
             </button>
           )}
         </div>
@@ -253,7 +253,7 @@ export default function EventPanel({ event, onClose }) {
         </div>
         {paymentPlan === '50%' && (
           <div className="epanel__pay-row epanel__pay-row--pending">
-            <span>Resto durante el viaje</span>
+            <span>Resto antes de llegar al recinto</span>
             <strong>${pending.toLocaleString('es-CL')} CLP</strong>
           </div>
         )}
@@ -322,7 +322,7 @@ export default function EventPanel({ event, onClose }) {
 
       <p className="epanel__success-hint">
         {paymentPlan === '50%'
-          ? 'El resto lo pagas directamente al conductor durante el viaje.'
+          ? 'Paga el resto antes de llegar al recinto y envíanos el comprobante por WhatsApp. No aceptamos efectivo.'
           : 'Recibirás tus tickets QR una vez confirmado el pago.'
         }
       </p>

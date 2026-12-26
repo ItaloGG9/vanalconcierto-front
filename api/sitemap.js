@@ -1,7 +1,8 @@
 import { SITE_URL, eventUrl } from '../src/utils/eventLink.js'
+import { FAQ_PATH } from '../src/utils/faq.js'
 import { fetchEvents, escapeHtml } from './_events.js'
 
-// /sitemap.xml: portada + un link por cada evento publicado
+// /sitemap.xml: portada, preguntas frecuentes y un link por cada evento publicado
 export default async function handler(req, res) {
   let events = []
   let cache = 'public, max-age=0, s-maxage=600'
@@ -11,7 +12,7 @@ export default async function handler(req, res) {
     console.error('sitemap: no se pudieron leer los eventos', e)
     cache = 'no-store'
   }
-  const urls = [`${SITE_URL}/`, ...events.map(eventUrl)]
+  const urls = [`${SITE_URL}/`, SITE_URL + FAQ_PATH, ...events.map(eventUrl)]
   res.setHeader('Content-Type', 'application/xml; charset=utf-8')
   res.setHeader('Cache-Control', cache)
   res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>

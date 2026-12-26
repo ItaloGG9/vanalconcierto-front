@@ -1,6 +1,27 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { faqHtml } from './src/utils/faq.js'
+import { SITE_URL } from './src/utils/eventLink.js'
+
+// Crea preguntas-frecuentes.html: la misma web con el título y las respuestas para Google
+const faqPage = () => {
+  let outDir
+  return {
+    name: 'faq-page',
+    apply: 'build',
+    enforce: 'post',
+    configResolved(config) { outDir = config.build.outDir },
+    closeBundle: {
+      order: 'post',
+      sequential: true,
+      handler() {
+        writeFileSync(`${outDir}/preguntas-frecuentes.html`, faqHtml(readFileSync(`${outDir}/index.html`, 'utf8'), SITE_URL))
+      }
+    }
+  }
+}
 
 export default defineConfig({
   plugins: [
@@ -18,7 +39,8 @@ export default defineConfig({
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' }
         ]
       }
-    })
+    }),
+    faqPage()
   ],
   build: {
     rollupOptions: {
