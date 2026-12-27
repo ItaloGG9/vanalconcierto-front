@@ -1043,13 +1043,6 @@ function CalendarTab({ onViewEvent }) {
   )
 }
 
-// Link propio de la van en la app de choferes: siempre abre esa cuenta
-const copyDriverLink = async (van) => {
-  const url = `https://vanalconcierto-driver-pwa.vercel.app/van/${van.id}`
-  try { await navigator.clipboard.writeText(url); toast.success('Link del conductor copiado 🔗') }
-  catch { window.prompt('Copia el link del conductor:', url) }
-}
-
 function VanEditModal({ van, onClose, onSaved }) {
   const [form, setForm] = useState({
     name: van.name, license_plate: van.license_plate || '', capacity: van.capacity,
@@ -1157,9 +1150,7 @@ function VansTab() {
           <div key={v.id}>
           <div className="adm-driver-row">
             <div className="adm-driver-avatar"><span>🚐</span></div>
-            <div className="adm-driver-info"><div className="adm-cell-main">{v.name}</div><div className="adm-cell-sub">{v.license_plate && `📋 ${v.license_plate} · `}{v.capacity} pasajeros{v.current_driver_name && ` · 🧑‍✈️ ${v.current_driver_name}`}{v.current_driver_phone && ` · 📞 ${v.current_driver_phone}`}</div>
-              <button type="button" className="adm-copy-link" onClick={() => copyDriverLink(v)}><Link2 size={13} /> Copiar link del conductor</button>
-            </div>
+            <div className="adm-driver-info"><div className="adm-cell-main">{v.name}</div><div className="adm-cell-sub">{v.license_plate && `📋 ${v.license_plate} · `}{v.capacity} pasajeros{v.current_driver_name && ` · 🧑‍✈️ ${v.current_driver_name}`}{v.current_driver_phone && ` · 📞 ${v.current_driver_phone}`}</div></div>
             <div>{v.is_active ? <span className="status-badge" style={{'--sc':'#22c55e'}}>Activa</span> : <span className="status-badge" style={{'--sc':'#9090a8'}}>Inactiva</span>}</div>
             <div className="adm-actions">
               <button className="adm-btn adm-btn--ghost" onClick={() => setOpenVan(openVan === v.id ? null : v.id)}>{openVan === v.id ? '▼' : '▶'} Eventos y pasajeros</button>
