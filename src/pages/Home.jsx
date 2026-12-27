@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useInView } from 'react-intersection-observer'
 import { useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { getEvents } from '../services/api'
-import { eventPath, findEventBySlug } from '../utils/eventLink'
+import { findEventBySlug } from '../utils/eventLink'
 import Hero from '../components/layout/Hero'
 import EventCard from '../components/events/EventCard'
 import EventPanel from '../components/events/EventPanel'
@@ -100,7 +100,6 @@ export default function Home() {
   const selected = slug ? findEventBySlug(events, slug) : undefined
   const eventNotFound = !!slug && !loading && !failed && !selected
 
-  const openEvent = (event) => navigate(eventPath(event), { state: { fromHome: true }, preventScrollReset: true })
   const closeEvent = () => (location.state?.fromHome ? navigate(-1) : navigate('/', { replace: true }))
 
   useEffect(() => {
@@ -218,7 +217,7 @@ export default function Home() {
                     className={`events-grid__item ${inView ? 'events-grid__item--visible' : ''}`}
                     style={{ animationDelay: `${i * 0.05}s` }}
                   >
-                    <EventCard event={event} onClick={openEvent} />
+                    <EventCard event={event} />
                   </div>
                 ))}
               </div>

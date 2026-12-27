@@ -1,9 +1,11 @@
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
+import { Link } from 'react-router-dom'
 import { Calendar, MapPin, ArrowLeftRight, Users, Building2 } from 'lucide-react'
+import { eventPath } from '../../utils/eventLink'
 import './EventCard.css'
 
-export default function EventCard({ event, onClick }) {
+export default function EventCard({ event }) {
   const available = event.available_capacity  // ← CAMBIO: usar el campo calculado automáticamente
   const hasOffer = event.original_price && event.original_price > event.price
   const discount = hasOffer
@@ -13,14 +15,12 @@ export default function EventCard({ event, onClick }) {
   const isLow = available > 0 && available <= 5
   const isSoldOut = available <= 0
 
+  // Link real a /evento/<slug>, para que Google encuentre cada evento desde la portada
+  const Card = isSoldOut ? 'article' : Link
+  const linkProps = isSoldOut ? {} : { to: eventPath(event), state: { fromHome: true }, preventScrollReset: true }
+
   return (
-    <article
-      className={`ecard ${isSoldOut ? 'ecard--soldout' : ''}`}
-      onClick={() => !isSoldOut && onClick(event)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === 'Enter' && !isSoldOut && onClick(event)}
-    >
+    <Card className={`ecard ${isSoldOut ? 'ecard--soldout' : ''}`} {...linkProps}>
       {/* Imagen */}
       <div className="ecard__img-wrap">
         {event.image_url
@@ -89,10 +89,10 @@ export default function EventCard({ event, onClick }) {
           </div>
         </div>
 
-        <button className={`ecard__cta ${isSoldOut ? 'ecard__cta--disabled' : ''}`} disabled={isSoldOut}>
+        <span className={`ecard__cta ${isSoldOut ? 'ecard__cta--disabled' : ''}`}>
           {isSoldOut ? 'Sin disponibilidad' : 'Ver y comprar →'}
-        </button>
+        </span>
       </div>
-    </article>
+    </Card>
   )
 }

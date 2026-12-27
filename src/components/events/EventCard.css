@@ -121,7 +121,10 @@
 }
 
 .ecard__cta {
+  display: block;
   width: 100%;
+  text-align: center;
+  line-height: normal;
   padding: 10px;
   background: rgba(245,197,24,0.08);
   border: 1px solid rgba(245,197,24,0.2);
