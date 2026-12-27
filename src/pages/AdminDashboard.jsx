@@ -1373,7 +1373,7 @@ function ArchivedTab() {
 
       <div style={{padding:'12px 16px',background:'rgba(99,102,241,0.08)',border:'1px solid rgba(99,102,241,0.2)',borderRadius:'10px',fontSize:'13px',color:'var(--text-3)',marginBottom:'20px',lineHeight:'1.6'}}>
         <strong style={{color:'var(--text)'}}>📦 Eventos archivados automáticamente</strong><br/>
-        Los eventos se archivan 24 horas después de su fecha. Haz click en ▶ para ver los pasajeros.
+        Los eventos se archivan 24 horas después de su fecha, o 7 días antes si no tienen reservas. Si restauras uno en esos 7 días, no se vuelve a archivar hasta que pase el concierto. Haz click en ▶ para ver los pasajeros.
       </div>
 
       {loading ? <div className="adm-loading">Cargando...</div> : events.length === 0 ? (
