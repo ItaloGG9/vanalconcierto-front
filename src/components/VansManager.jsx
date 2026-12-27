@@ -3,17 +3,7 @@
 import { useState, useEffect } from 'react'
 import { adminGetVans, adminCreateVan, adminDeleteVan } from '../services/api'
 import toast from 'react-hot-toast'
-import { Link2 } from 'lucide-react'
 import './VansManager.css'
-
-// Link propio de la van en la app de choferes: siempre abre esa cuenta
-const driverUrl = (van) => `https://vanalconcierto-driver-pwa.vercel.app/van/${van.id}`
-
-const copyDriverLink = async (van) => {
-  const url = driverUrl(van)
-  try { await navigator.clipboard.writeText(url); toast.success('Link copiado 🔗') }
-  catch { window.prompt('Copia el link del conductor:', url) }
-}
 
 export default function VansManager() {
   const [vans, setVans] = useState([])
@@ -197,9 +187,6 @@ export default function VansManager() {
             </div>
             
             <div className="van-card__actions">
-              <button type="button" className="van-card__link" onClick={() => copyDriverLink(van)}>
-                <Link2 size={14} /> Copiar link del conductor
-              </button>
               <button 
                 className="btn-danger-outline"
                 onClick={() => handleDelete(van.id, van.name)}

@@ -5,7 +5,7 @@ import {
   adminCreateEvent, adminUpdateEvent, adminDeleteEvent, adminUploadEventImage,
   adminGetDrivers, adminCreateDriver, adminVerifyDriver, adminDeleteDriver,
   adminAssignDriver, adminUnassignDriver, adminGetEventDrivers, getEvents, adminGetEvents, adminGetVanAssignments, adminGetVansByEvent,
-  adminGetVans, adminCreateVan, adminDeleteVan,
+  adminGetVans, adminCreateVan, adminUpdateVan, adminDeleteVan,
   adminGetEventVans, adminAssignVan, adminUnassignVan,
   adminGetBookingPassengers, adminResendTickets, adminGetStats,
   adminReassignPassenger,
@@ -1043,12 +1043,80 @@ function CalendarTab({ onViewEvent }) {
   )
 }
 
+// Link propio de la van en la app de choferes: siempre abre esa cuenta
+const copyDriverLink = async (van) => {
+  const url = `https://vanalconcierto-driver-pwa.vercel.app/van/${van.id}`
+  try { await navigator.clipboard.writeText(url); toast.success('Link del conductor copiado 🔗') }
+  catch { window.prompt('Copia el link del conductor:', url) }
+}
+
+function VanEditModal({ van, onClose, onSaved }) {
+  const [form, setForm] = useState({
+    name: van.name, license_plate: van.license_plate || '', capacity: van.capacity,
+    owner_email: van.owner_email, password: '',
+    current_driver_name: van.current_driver_name || '', current_driver_phone: van.current_driver_phone || '',
+    is_active: van.is_active,
+  })
+  const [saving, setSaving] = useState(false)
+  const initialForm = useRef(form)
+  const { requestClose, closeDialog } = useCloseGuard(() => JSON.stringify(form) !== JSON.stringify(initialForm.current), onClose)
+  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value })
+
+  const save = async () => {
+    const capacity = parseInt(form.capacity)
+    if (!form.name.trim() || !form.owner_email.trim()) { toast.error('El nombre y el email son obligatorios'); return }
+    if (!capacity || capacity < 1 || capacity > 100) { toast.error('La capacidad debe estar entre 1 y 100'); return }
+    if (form.password && form.password.length < 6) { toast.error('La contraseña debe tener al menos 6 caracteres'); return }
+    setSaving(true)
+    try {
+      const { password, ...data } = form
+      await adminUpdateVan(van.id, { ...data, name: form.name.trim(), owner_email: form.owner_email.trim(), capacity, ...(password ? { password } : {}) })
+      toast.success('Van actualizada')
+      onSaved(); onClose()
+    } catch (e) {
+      const detail = e.response?.data?.detail
+      toast.error(typeof detail === 'string' ? detail : detail ? 'Revisa los datos: hay un campo no válido' : 'Error actualizando van')
+    } finally { setSaving(false) }
+  }
+
+  return (
+    <div className="modal-overlay">
+      {closeDialog}
+      <div className="modal-card modal-card--wide">
+        <div className="modal-header">
+          <h3>✏️ Editar van</h3>
+          <button className="modal-close" onClick={requestClose} aria-label="Cerrar"><X size={20} /></button>
+        </div>
+        <div className="modal-body">
+          <div className="adm-form-grid">
+            <div className="adm-field"><label>Nombre *</label><input value={form.name} onChange={set('name')} /></div>
+            <div className="adm-field"><label>Patente</label><input value={form.license_plate} onChange={set('license_plate')} placeholder="BBDD-12" /></div>
+            <div className="adm-field"><label>Capacidad *</label><input type="number" min="1" max="100" value={form.capacity} onChange={set('capacity')} /></div>
+            <div className="adm-field"><label>Email (para login PWA) *</label><input type="email" value={form.owner_email} onChange={set('owner_email')} autoComplete="off" /></div>
+            <div className="adm-field"><label>Conductor actual</label><input value={form.current_driver_name} onChange={set('current_driver_name')} placeholder="Juan Pérez" /></div>
+            <div className="adm-field"><label>Teléfono conductor</label><input type="tel" value={form.current_driver_phone} onChange={set('current_driver_phone')} placeholder="+56912345678" /></div>
+            <div className="adm-field"><label>Nueva contraseña</label><input type="password" value={form.password} onChange={set('password')} placeholder="Dejar vacío para no cambiarla" autoComplete="new-password" /></div>
+            <div className="adm-field adm-field--full adm-field--check">
+              <label><input type="checkbox" checked={form.is_active} onChange={e => setForm({ ...form, is_active: e.target.checked })} /> Van activa (el conductor puede ingresar)</label>
+            </div>
+          </div>
+        </div>
+        <div className="modal-footer">
+          <button className="adm-btn adm-btn--ghost" onClick={requestClose}>Cancelar</button>
+          <button className="adm-btn adm-btn--primary" onClick={save} disabled={saving}>{saving ? 'Guardando...' : 'Guardar cambios'}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function VansTab() {
   const [vans, setVans] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ name:'', license_plate:'', capacity:17, owner_email:'', password:'', current_driver_name:'', current_driver_phone:'' })
   const [saving, setSaving] = useState(false)
   const [openVan, setOpenVan] = useState(null)
+  const [editingVan, setEditingVan] = useState(null)
   const load = () => adminGetVans().then(r => setVans(r.data)).catch(() => {})
   useEffect(() => { load() }, [])
   const save = async () => {
@@ -1089,10 +1157,13 @@ function VansTab() {
           <div key={v.id}>
           <div className="adm-driver-row">
             <div className="adm-driver-avatar"><span>🚐</span></div>
-            <div className="adm-driver-info"><div className="adm-cell-main">{v.name}</div><div className="adm-cell-sub">{v.license_plate && `📋 ${v.license_plate} · `}{v.capacity} pasajeros{v.current_driver_name && ` · 🧑‍✈️ ${v.current_driver_name}`}</div></div>
+            <div className="adm-driver-info"><div className="adm-cell-main">{v.name}</div><div className="adm-cell-sub">{v.license_plate && `📋 ${v.license_plate} · `}{v.capacity} pasajeros{v.current_driver_name && ` · 🧑‍✈️ ${v.current_driver_name}`}{v.current_driver_phone && ` · 📞 ${v.current_driver_phone}`}</div>
+              <button type="button" className="adm-copy-link" onClick={() => copyDriverLink(v)}><Link2 size={13} /> Copiar link del conductor</button>
+            </div>
             <div>{v.is_active ? <span className="status-badge" style={{'--sc':'#22c55e'}}>Activa</span> : <span className="status-badge" style={{'--sc':'#9090a8'}}>Inactiva</span>}</div>
             <div className="adm-actions">
               <button className="adm-btn adm-btn--ghost" onClick={() => setOpenVan(openVan === v.id ? null : v.id)}>{openVan === v.id ? '▼' : '▶'} Eventos y pasajeros</button>
+              <button className="adm-btn adm-btn--ghost" onClick={() => setEditingVan(v)}><Pencil size={14} /> Editar</button>
               <button className="adm-btn adm-btn--danger" onClick={() => remove(v.id)}><Trash2 size={14} /></button>
             </div>
           </div>
@@ -1100,6 +1171,7 @@ function VansTab() {
           </div>
         ))}
       </div>
+      {editingVan && <VanEditModal van={editingVan} onClose={() => setEditingVan(null)} onSaved={load} />}
     </div>
   )
 }
