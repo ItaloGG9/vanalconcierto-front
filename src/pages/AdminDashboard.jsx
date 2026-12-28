@@ -55,6 +55,7 @@ const GENRES = [
   { id: 'cumbia',      label: '🪗 Cumbia' },
   { id: 'hip-hop',     label: '🎙️ Hip-Hop' },
   { id: 'latin',       label: '💃 Latin' },
+  { id: 'romantica',   label: '❤️ Romántica' },
 ]
 
 const PICKUP_POINTS_LIST = [
