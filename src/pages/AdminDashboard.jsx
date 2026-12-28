@@ -49,7 +49,7 @@ const toLocalInputValue = (iso) => {
 const GENRES = [
   { id: 'otro',        label: '🎼 Otro' },
   { id: 'reggaeton',   label: '🔥 Reggaetón' },
-  { id: 'rock',        label: '🎸 Rock' },
+  { id: 'rock',        label: '🎸 Rock/Metal' },
   { id: 'pop',         label: '🎤 Pop' },
   { id: 'electronica', label: '🎧 Electrónica' },
   { id: 'cumbia',      label: '🪗 Cumbia' },

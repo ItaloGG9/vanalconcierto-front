@@ -66,7 +66,7 @@ function ContactSection() {
 const GENRES = [
   { id: 'all',         label: '🎵 Todos' },
   { id: 'reggaeton',   label: '🔥 Reggaetón' },
-  { id: 'rock',        label: '🎸 Rock' },
+  { id: 'rock',        label: '🎸 Rock/Metal' },
   { id: 'pop',         label: '🎤 Pop' },
   { id: 'electronica', label: '🎧 Electrónica' },
   { id: 'cumbia',      label: '🪗 Cumbia' },
