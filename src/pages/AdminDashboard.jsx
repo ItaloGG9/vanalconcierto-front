@@ -652,13 +652,17 @@ function EventLinkField({ event }) {
   )
 }
 
+// Valores con los que parte un evento nuevo (se pueden cambiar en el formulario)
+const NEW_EVENT_DEFAULTS = { price: '19000', price_one_way: '16000', total_capacity: '17' }
+
 function EventFormModal({ editing, initialDate, onClose, onSaved }) {
+  const defaults = editing || NEW_EVENT_DEFAULTS
   const [form, setForm] = useState({
     title: editing?.title || '', description: editing?.description || '',
     pickup_info: editing?.pickup_info || '', event_date: editing ? toLocalInputValue(editing.event_date) : (initialDate || ''), event_time: editing?.event_time || '',
-    price: editing?.price ?? '', price_one_way: editing?.price_one_way ?? '',
+    price: defaults.price ?? '', price_one_way: defaults.price_one_way ?? '',
     original_price: editing?.original_price ?? '',
-    total_capacity: editing?.total_capacity ?? '', is_round_trip: editing?.is_round_trip ?? true,
+    total_capacity: defaults.total_capacity ?? '', is_round_trip: editing?.is_round_trip ?? true,
     is_active: editing?.is_active ?? true, genre: editing?.genre || 'otro',
     venue: editing?.venue || '',
   })
@@ -754,7 +758,7 @@ function EventFormModal({ editing, initialDate, onClose, onSaved }) {
             </div>
             <div className="adm-field">
               <label>Capacidad Total {editing ? '' : '*'}</label>
-              <input type="number" value={form.total_capacity} onChange={e => setForm({...form, total_capacity: e.target.value})} placeholder="34" />
+              <input type="number" value={form.total_capacity} onChange={e => setForm({...form, total_capacity: e.target.value})} placeholder="17" />
               {editing && (
                 <div style={{marginTop:'6px',fontSize:'12px',color:'var(--text-3)',display:'flex',gap:'12px',flexWrap:'wrap'}}>
                   <span>🎟️ Vendidos: <strong style={{color:'var(--text)'}}>{soldNow}</strong></span>
