@@ -20,7 +20,6 @@ export const VENUE_GROUPS = [
       { name: 'Espacio Riesco' },
       { name: 'Parque Estadio Nacional', early: true },
       { name: 'Parque Bicentenario de Cerrillos', early: true },
-      { name: 'Parque La Araucana', early: true },
       { name: 'Cúpula' },
       { name: 'RBX' },
       { name: 'Parque Ciudad Empresarial' },
