@@ -106,6 +106,10 @@
   -ms-overflow-style: none;
 }
 .events-genres::-webkit-scrollbar { display: none; }
+/* En computador no se puede deslizar con el dedo: los filtros pasan a otra línea */
+@media (min-width: 769px) {
+  .events-genres { flex-wrap: wrap; justify-content: center; overflow-x: visible; }
+}
 
 .events-genre-btn {
   flex-shrink: 0;

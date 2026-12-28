@@ -26,6 +26,7 @@ import { eventUrl } from '../utils/eventLink'
 import { useCloseGuard } from '../components/ui/useCloseGuard'
 import '../components/PickupTimeSelector.css'
 import './AdminDashboard.css'
+import { GENRES } from '../utils/genres'
 
 const TABS = [
   { id: 'bookings', label: '📦 Reservas' },
@@ -45,18 +46,6 @@ const toLocalInputValue = (iso) => {
   const pad = (n) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
-
-const GENRES = [
-  { id: 'otro',        label: '🎼 Otro' },
-  { id: 'reggaeton',   label: '🔥 Reggaetón' },
-  { id: 'rock',        label: '🎸 Rock/Metal' },
-  { id: 'pop',         label: '🎤 Pop' },
-  { id: 'electronica', label: '🎧 Electrónica' },
-  { id: 'cumbia',      label: '🪗 Cumbia' },
-  { id: 'hip-hop',     label: '🎙️ Hip-Hop' },
-  { id: 'latin',       label: '💃 Latin' },
-  { id: 'romantica',   label: '❤️ Romántica' },
-]
 
 const PICKUP_POINTS_LIST = [
   'Peñablanca – Líder, Manuel Montt',

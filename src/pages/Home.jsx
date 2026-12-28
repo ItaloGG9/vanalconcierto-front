@@ -10,6 +10,7 @@ import SocialSection from '../components/sections/SocialSection'
 import FaqPreview from '../components/sections/FaqPreview'
 import toast from 'react-hot-toast'
 import './Home.css'
+import { GENRES } from '../utils/genres'
 
 function HowItWorks() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 })
@@ -63,17 +64,11 @@ function ContactSection() {
   )
 }
 
-const GENRES = [
-  { id: 'all',         label: '🎵 Todos' },
-  { id: 'reggaeton',   label: '🔥 Reggaetón' },
-  { id: 'rock',        label: '🎸 Rock/Metal' },
-  { id: 'pop',         label: '🎤 Pop' },
-  { id: 'electronica', label: '🎧 Electrónica' },
-  { id: 'cumbia',      label: '🪗 Cumbia' },
-  { id: 'hip-hop',     label: '🎙️ Hip-Hop' },
-  { id: 'latin',       label: '💃 Latin' },
-  { id: 'romantica',   label: '❤️ Romántica' },
-  { id: 'otro',        label: '🎼 Otro' },
+// Filtros del inicio: Todos primero y Otro al final
+const GENRE_FILTERS = [
+  { id: 'all', label: '🎵 Todos' },
+  ...GENRES.filter(g => g.id !== 'otro'),
+  ...GENRES.filter(g => g.id === 'otro'),
 ]
 
 const EVENTS_PER_PAGE = 12
@@ -169,7 +164,7 @@ export default function Home() {
           </div>
 
           <div className="events-genres">
-            {GENRES.map(g => (
+            {GENRE_FILTERS.map(g => (
               <button
                 key={g.id}
                 className={`events-genre-btn ${activeGenre === g.id ? 'events-genre-btn--active' : ''}`}
