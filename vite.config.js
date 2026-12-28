@@ -29,6 +29,17 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
+      // Las páginas se piden siempre al servidor; la copia guardada solo se usa sin conexión.
+      // Así una actualización normal muestra la última versión publicada.
+      workbox: {
+        globPatterns: ['**/*.{js,css}'],
+        navigateFallback: null,
+        runtimeCaching: [{
+          urlPattern: ({ request }) => request.mode === 'navigate',
+          handler: 'NetworkFirst',
+          options: { cacheName: 'paginas', expiration: { maxEntries: 30 } }
+        }]
+      },
       manifest: {
         name: 'VanAlConcierto',
         short_name: 'VanAlConcierto',
