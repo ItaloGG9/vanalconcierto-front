@@ -1381,3 +1381,34 @@
   cursor: pointer;
 }
 .adm-copy-link:hover { text-decoration: underline; }
+
+/* ── Vans: disponibilidad marcada por el dueño ─────────── */
+.adm-avail { max-width: 620px; }
+.adm-avail__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.adm-avail__day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+}
+.adm-avail__day span { min-height: 14px; font-size: 11px; line-height: 14px; }
+.adm-avail__day i { position: absolute; top: 1px; right: 3px; font-size: 10px; font-style: normal; }
+.adm-avail__day--available { background: #15803d; border-color: #22c55e; }
+.adm-avail__day--blocked { background: #7f1d1d; border-color: #ef4444; }
+.adm-avail__day--today { box-shadow: 0 0 0 2px var(--accent); }
+.adm-avail__day--past { opacity: 0.45; }
+.adm-avail__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 12px; color: var(--text-2); }
+.adm-avail__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.adm-avail__legend b { width: 14px; height: 14px; border: 1px solid var(--border-2); border-radius: 4px; }
+.adm-avail__msg { margin-top: 10px; color: var(--text-2); }

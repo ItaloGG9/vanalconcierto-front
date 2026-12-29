@@ -6,7 +6,7 @@ import {
   adminGetDrivers, adminCreateDriver, adminVerifyDriver, adminDeleteDriver,
   adminAssignDriver, adminUnassignDriver, adminGetEventDrivers, getEvents, adminGetEvents, adminGetVanAssignments, adminGetVansByEvent,
   adminGetVans, adminCreateVan, adminUpdateVan, adminDeleteVan,
-  adminGetEventVans, adminAssignVan, adminUnassignVan, adminGetEventAvailability,
+  adminGetEventVans, adminAssignVan, adminUnassignVan, adminGetEventAvailability, adminGetVanAvailability,
   adminGetBookingPassengers, adminResendTickets, adminGetStats,
   adminReassignPassenger,
   adminSuspendEvent, adminReactivateEvent,
@@ -1136,6 +1136,7 @@ function VansTab() {
   const [form, setForm] = useState({ name:'', license_plate:'', capacity:17, owner_email:'', password:'', current_driver_name:'', current_driver_phone:'' })
   const [saving, setSaving] = useState(false)
   const [openVan, setOpenVan] = useState(null)
+  const [calendarVan, setCalendarVan] = useState(null)
   const [editingVan, setEditingVan] = useState(null)
   const load = () => adminGetVans().then(r => setVans(r.data)).catch(() => {})
   useEffect(() => { load() }, [])
@@ -1180,16 +1181,86 @@ function VansTab() {
             <div className="adm-driver-info"><div className="adm-cell-main">{v.name}</div><div className="adm-cell-sub">{v.license_plate && `📋 ${v.license_plate} · `}{v.capacity} pasajeros{v.current_driver_name && ` · 🧑‍✈️ ${v.current_driver_name}`}{v.current_driver_phone && ` · 📞 ${v.current_driver_phone}`}</div></div>
             <div>{v.is_active ? <span className="status-badge" style={{'--sc':'#22c55e'}}>Activa</span> : <span className="status-badge" style={{'--sc':'#9090a8'}}>Inactiva</span>}</div>
             <div className="adm-actions">
+              {v.is_active && <button className="adm-btn adm-btn--ghost" aria-expanded={calendarVan === v.id} onClick={() => setCalendarVan(calendarVan === v.id ? null : v.id)}>📅 Disponibilidad</button>}
               <button className="adm-btn adm-btn--ghost" onClick={() => setOpenVan(openVan === v.id ? null : v.id)}>{openVan === v.id ? '▼' : '▶'} Eventos y pasajeros</button>
               <button className="adm-btn adm-btn--ghost" onClick={() => setEditingVan(v)}><Pencil size={14} /> Editar</button>
               <button className="adm-btn adm-btn--danger" onClick={() => remove(v.id)}><Trash2 size={14} /></button>
             </div>
           </div>
+          {calendarVan === v.id && <VanAvailability vanId={v.id} />}
           {openVan === v.id && <VanAssignments vanId={v.id} />}
           </div>
         ))}
       </div>
       {editingVan && <VanEditModal van={editingVan} onClose={() => setEditingVan(null)} onSaved={load} />}
+    </div>
+  )
+}
+
+// Calendario de disponibilidad de una van (solo lectura: lo marca el dueño en la app de choferes)
+function VanAvailability({ vanId }) {
+  const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
+  const [data, setData] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const grid = monthGrid(month)
+  useEffect(() => {
+    let current = true
+    setData(null); setFailed(false)
+    adminGetVanAvailability(vanId, dayKey(month), dayKey(new Date(month.getFullYear(), month.getMonth() + 1, 0)))
+      .then(r => { if (current) setData(r.data) })
+      .catch(() => { if (current) setFailed(true) })
+    return () => { current = false }
+  }, [vanId, month, attempt])
+
+  const marks = Object.fromEntries((data?.days || []).filter(d => d.van_id === vanId).map(d => [d.day, d]))
+  const events = (data?.events || []).filter(e => e.van_id === vanId).sort((a, b) => a.day.localeCompare(b.day))
+  const today = data?.today || dayKey(new Date())
+  const shift = (n) => setMonth(m => new Date(m.getFullYear(), m.getMonth() + n, 1))
+
+  return (
+    <div className="adm-van-assignments">
+      <div className="adm-avail">
+        <div className="adm-cal__nav">
+          <button className="adm-btn adm-btn--ghost" onClick={() => shift(-1)} aria-label="Mes anterior"><ChevronLeft size={16} /></button>
+          <h3 className="adm-cal__month">{format(month, 'MMMM yyyy', { locale: es })}</h3>
+          <button className="adm-btn adm-btn--ghost" onClick={() => shift(1)} aria-label="Mes siguiente"><ChevronRight size={16} /></button>
+        </div>
+        {failed ? (
+          <div className="adm-avail__msg">No se pudo cargar la disponibilidad. <button className="adm-btn adm-btn--ghost" onClick={() => setAttempt(a => a + 1)}>Reintentar</button></div>
+        ) : (
+          <>
+            <div className="adm-avail__grid" style={{ opacity: data ? 1 : 0.5 }}>
+              {WEEKDAYS.map(d => <div key={d} className="adm-cal__weekday">{d}</div>)}
+              {grid.map(day => {
+                const key = dayKey(day)
+                if (day.getMonth() !== month.getMonth()) return day < month ? <div key={key} /> : null
+                const mark = marks[key]
+                const state = !mark ? 'Sin marcar' : mark.status === 'blocked' ? 'No disponible' : mark.from_time ? `Disponible desde las ${mark.from_time}` : 'Disponible todo el día'
+                const dayEvents = events.filter(e => e.day === key)
+                const title = [state, ...dayEvents.map(e => `🎵 ${e.title}`)].join(' · ')
+                return (
+                  <div key={key} title={title} className={`adm-avail__day ${mark ? `adm-avail__day--${mark.status}` : ''} ${key === today ? 'adm-avail__day--today' : ''} ${key < today ? 'adm-avail__day--past' : ''}`}>
+                    <strong>{day.getDate()}</strong>
+                    <span>{mark?.status === 'blocked' ? '✕' : mark?.from_time || (mark ? '✓' : '')}</span>
+                    {dayEvents.length > 0 && <i>🎵</i>}
+                  </div>
+                )
+              })}
+            </div>
+            <div className="adm-avail__legend">
+              <span><b className="adm-avail__day--available" /> Disponible (con hora: desde esa hora)</span>
+              <span><b className="adm-avail__day--blocked" /> No disponible</span>
+              <span><b /> Sin marcar</span>
+              <span>🎵 Evento asignado</span>
+            </div>
+            {data && !Object.keys(marks).length && <div className="adm-avail__msg">El dueño no ha marcado días en este mes.</div>}
+            {events.map(e => (
+              <div key={e.event_id} className="adm-avail__msg">🎵 {e.day.split('-').reverse().join('/')} · {e.title}{e.departure && ` · sale a las ${e.departure}`}</div>
+            ))}
+          </>
+        )}
+      </div>
     </div>
   )
 }
