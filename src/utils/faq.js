@@ -181,7 +181,7 @@ export const FAQ_GROUPS = [
         a: [
           '¡Sí! Tenemos contempladas paradas durante ambos trayectos para que nuestros pasajeros puedan utilizar los servicios higiénicos.',
           { list: [
-            '**Ida:** realizamos una parada en Beramonte.',
+            '**Ida:** realizamos una parada en Veramonte.',
             '**Regreso:** realizamos una parada en un servicentro de la Ruta 68, que puede ser Copec o Shell, dependiendo de la planificación del recorrido.',
           ] },
           '**¡Importante!** Si necesitas ir al baño, recuerda avisarle al conductor y solicitar la parada correspondiente. Es importante que el conductor esté informado para que pueda coordinar oportunamente la detención.',
