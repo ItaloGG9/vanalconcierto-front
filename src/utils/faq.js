@@ -112,7 +112,7 @@ export const FAQ_GROUPS = [
     ],
   },
   {
-    id: 'salida', icon: '📍', title: 'Puntos de salida y horarios',
+    id: 'salida', icon: '📍', title: 'Puntos de salida, retorno y horarios',
     items: [
       {
         q: '¿Cuáles son los puntos de salida?', top: true,
@@ -147,6 +147,14 @@ export const FAQ_GROUPS = [
         ],
       },
       {
+        q: '¿Puedo bajarme en un punto diferente al punto de recogida durante el regreso?',
+        a: [
+          '¡Sí! Al momento de realizar tu reserva en nuestra página web, puedes seleccionar tu punto de retorno entre las opciones disponibles.',
+          'Si necesitas bajar en un punto intermedio que se encuentre dentro de la ruta establecida, debes informárselo directamente al conductor para que pueda coordinar tu descenso.',
+          'Recuerda que los descensos deben realizarse respetando el recorrido de la VAN y las condiciones de seguridad del lugar.',
+        ],
+      },
+      {
         q: '¿Cuándo recibiré los horarios y los datos de la VAN?', top: true,
         a: [
           '**La noche anterior al concierto** crearemos un grupo de WhatsApp correspondiente a cada evento, donde compartiremos información e instrucciones importantes para el traslado.',
@@ -161,6 +169,23 @@ export const FAQ_GROUPS = [
           '¡Sí! Recomendamos llegar con anticipación al punto de recogida.',
           'La VAN saldrá a la hora indicada y tendrá una **espera máxima de 5 minutos** en cada punto de recogida.',
           'Por respeto a los demás pasajeros y al cumplimiento del recorrido, no podemos retrasar el servicio por personas que lleguen tarde.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'paradas', icon: '🚻', title: 'Servicio y paradas durante el trayecto',
+    items: [
+      {
+        q: '¿La VAN realiza paradas para ir al baño durante el viaje?',
+        a: [
+          '¡Sí! Tenemos contempladas paradas durante ambos trayectos para que nuestros pasajeros puedan utilizar los servicios higiénicos.',
+          { list: [
+            '**Ida:** realizamos una parada en Beramonte.',
+            '**Regreso:** realizamos una parada en un servicentro de la Ruta 68, que puede ser Copec o Shell, dependiendo de la planificación del recorrido.',
+          ] },
+          '**¡Importante!** Si necesitas ir al baño, recuerda avisarle al conductor y solicitar la parada correspondiente. Es importante que el conductor esté informado para que pueda coordinar oportunamente la detención.',
+          'Estas paradas están consideradas para que todos puedan viajar más cómodos y disfrutar del trayecto.',
         ],
       },
     ],
