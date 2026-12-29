@@ -82,12 +82,15 @@ export default function Home() {
   const [page, setPage] = useState(1)
   const { ref: eventsRef, inView } = useInView({ triggerOnce: true, threshold: 0.05 })
 
-  useEffect(() => {
+  const loadEvents = () => {
+    setLoading(true)
+    setFailed(false)
     getEvents()
       .then(res => setEvents(res.data))
       .catch(() => { setFailed(true); toast.error('No se pudieron cargar los eventos') })
       .finally(() => setLoading(false))
-  }, [])
+  }
+  useEffect(loadEvents, [])
 
   // El evento abierto lo define la dirección: /evento/<slug>
   const navigate = useNavigate()
@@ -193,6 +196,12 @@ export default function Home() {
                   </div>
                 </div>
               ))}
+            </div>
+          ) : failed ? (
+            <div className="events-empty">
+              <span>📡</span>
+              <p>No pudimos cargar los eventos.<br />Revisa tu conexión e intenta de nuevo.</p>
+              <button className="events-retry" onClick={loadEvents}>Reintentar</button>
             </div>
           ) : filteredEvents.length === 0 ? (
             <div className="events-empty">

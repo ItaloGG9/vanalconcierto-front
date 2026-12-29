@@ -12,6 +12,19 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// Si una consulta falla por conexión o por el servidor, se repite sola hasta 2 veces.
+// Solo lecturas (GET): repetir un guardado o un pago podría duplicarlo.
+const MAX_RETRIES = 2
+api.interceptors.response.use(undefined, async (err) => {
+  const config = err.config
+  const retryable = !err.response || err.response.status >= 500
+  if (!config || config.method !== 'get' || !retryable || axios.isCancel(err)) return Promise.reject(err)
+  config.retries = (config.retries || 0) + 1
+  if (config.retries > MAX_RETRIES) return Promise.reject(err)
+  await new Promise(resolve => setTimeout(resolve, config.retries * 1000))
+  return api(config)
+})
+
 // Manejar errores globalmente
 api.interceptors.response.use(
   (res) => res,

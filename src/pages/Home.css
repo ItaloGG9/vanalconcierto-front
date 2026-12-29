@@ -59,6 +59,17 @@
 }
 .events-empty span { font-size: 64px; display: block; margin-bottom: 16px; }
 .events-empty p { font-size: 18px; line-height: 1.6; }
+.events-retry {
+  margin-top: 20px;
+  padding: 12px 28px;
+  background: #FFB800;
+  color: #1a1a1a;
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
 
 /* ── Búsqueda ──────────────────────────────────────────────────────────────── */
 .events-search {
