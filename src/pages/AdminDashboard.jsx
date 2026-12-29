@@ -364,6 +364,10 @@ function BookingCard({ booking, eventName, onExpand, expanded, onConfirm, onReje
   )
 }
 
+// Orden alfabético A-Z, sin distinguir mayúsculas ni tildes
+const sortByTitle = (events) => [...events].sort((a, b) =>
+  (a.title || '').trim().localeCompare((b.title || '').trim(), 'es', { sensitivity: 'base', numeric: true }))
+
 function BookingsTab() {
   const [bookings, setBookings] = useState([])
   const [events, setEvents] = useState([])
@@ -396,7 +400,7 @@ function BookingsTab() {
       .finally(() => setLoading(false))
   }
 
-  useEffect(() => { getEvents(false).then(r => setEvents(r.data)).catch(() => {}) }, [])
+  useEffect(() => { getEvents(false).then(r => setEvents(sortByTitle(r.data))).catch(() => {}) }, [])
   useEffect(load, [filter])
 
   const confirm = async (id, approved) => {
