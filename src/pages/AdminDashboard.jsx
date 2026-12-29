@@ -6,7 +6,7 @@ import {
   adminGetDrivers, adminCreateDriver, adminVerifyDriver, adminDeleteDriver,
   adminAssignDriver, adminUnassignDriver, adminGetEventDrivers, getEvents, adminGetEvents, adminGetVanAssignments, adminGetVansByEvent,
   adminGetVans, adminCreateVan, adminUpdateVan, adminDeleteVan,
-  adminGetEventVans, adminAssignVan, adminUnassignVan,
+  adminGetEventVans, adminAssignVan, adminUnassignVan, adminGetEventAvailability,
   adminGetBookingPassengers, adminResendTickets, adminGetStats,
   adminReassignPassenger,
   adminSuspendEvent, adminReactivateEvent,
@@ -790,17 +790,37 @@ function EventFormModal({ editing, initialDate, onClose, onSaved }) {
   )
 }
 
+// Disponibilidad que marcó el dueño, comparada con la primera salida del evento.
+// blocked, late y busy no se pueden asignar (el servidor también lo impide)
+const VAN_STATES = {
+  available: { label: 'Disponible', color: '#22c55e', order: 0 },
+  unknown:   { label: 'Sin informar', color: '#f59e0b', order: 1 },
+  late:      { label: 'No alcanza el horario', color: '#ef4444', order: 2 },
+  busy:      { label: 'Con otro evento', color: '#ef4444', order: 3 },
+  blocked:   { label: 'No disponible', color: '#ef4444', order: 4 },
+}
+
 function AssignVanModal({ event, onClose, onAssigned }) {
   const [vans, setVans] = useState([])
   const [assignedVans, setAssignedVans] = useState([])
+  const [availability, setAvailability] = useState(null)
   const [loading, setLoading] = useState(true)
   useEffect(() => {
-    Promise.all([adminGetVans(), adminGetEventVans(event.id)])
-      .then(([vansRes, assignedRes]) => { setVans(vansRes.data); setAssignedVans(assignedRes.data.map(v => v.id)) })
+    Promise.all([adminGetVans(), adminGetEventVans(event.id), adminGetEventAvailability(event.id)])
+      .then(([vansRes, assignedRes, availabilityRes]) => {
+        const assigned = assignedRes.data.map(v => v.id)
+        const states = availabilityRes.data.vans
+        // Primero las ya asignadas y luego las disponibles
+        const order = (van) => assigned.includes(van.id) ? -1 : VAN_STATES[states[van.id]?.state]?.order ?? 9
+        setVans([...vansRes.data].sort((a, b) => order(a) - order(b)))
+        setAssignedVans(assigned)
+        setAvailability(availabilityRes.data)
+      })
       .catch(() => toast.error('Error cargando vans'))
       .finally(() => setLoading(false))
   }, [event.id])
   const handleAssign = async (vanId) => {
+    if (availability?.vans[vanId]?.state === 'unknown' && !confirm('El dueño no ha informado si esta van está disponible ese día. ¿Asignarla de todas formas?')) return
     try { await adminAssignVan(event.id, vanId); setAssignedVans([...assignedVans, vanId]); toast.success('Van asignada ✅'); onAssigned() }
     catch (e) { toast.error(e.response?.data?.detail || 'Error asignando van') }
   }
@@ -813,7 +833,7 @@ function AssignVanModal({ event, onClose, onAssigned }) {
       <div className="modal-card">
         <div className="modal-header">
           <h3>Asignar vans al evento</h3>
-          <p className="modal-subtitle">{event.title}</p>
+          <p className="modal-subtitle">{event.title} · {new Date(event.event_date).toLocaleDateString('es-CL')}{availability?.departure && ` · primera salida ${availability.departure}`}</p>
           <button className="modal-close" onClick={onClose}><X size={20} /></button>
         </div>
         <div className="modal-body">
@@ -823,14 +843,23 @@ function AssignVanModal({ event, onClose, onAssigned }) {
             <div className="drivers-assign-list">
               {vans.map(van => {
                 const isAssigned = assignedVans.includes(van.id)
+                const info = availability?.vans[van.id]
+                const state = VAN_STATES[info?.state]
+                const canAssign = !['blocked', 'late', 'busy'].includes(info?.state)
                 return (
                   <div key={van.id} className="driver-assign-item">
                     <div className="driver-assign-avatar"><span>🚐</span></div>
                     <div className="driver-assign-info">
                       <div className="adm-cell-main">{van.name}</div>
                       <div className="adm-cell-sub">{van.license_plate && `📋 ${van.license_plate} · `}{van.capacity} pasajeros{van.current_driver_name && ` · 🧑‍✈️ ${van.current_driver_name}`}</div>
+                      {state && (
+                        <div className="van-availability">
+                          <span className="status-badge" style={{'--sc': state.color}}>{state.label}</span>
+                          <span className="adm-cell-sub">{info.reason}</span>
+                        </div>
+                      )}
                     </div>
-                    <button className={`adm-btn ${isAssigned ? 'adm-btn--danger' : 'adm-btn--success'}`} onClick={() => isAssigned ? handleUnassign(van.id) : handleAssign(van.id)}>
+                    <button disabled={!isAssigned && !canAssign} className={`adm-btn ${isAssigned ? 'adm-btn--danger' : 'adm-btn--success'}`} onClick={() => isAssigned ? handleUnassign(van.id) : handleAssign(van.id)}>
                       {isAssigned ? <><X size={14} /> Quitar</> : <><Check size={14} /> Asignar</>}
                     </button>
                   </div>

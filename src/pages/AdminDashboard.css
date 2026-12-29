@@ -506,6 +506,17 @@
   min-width: 0;
 }
 
+.van-availability {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 6px;
+}
+
+.van-availability .adm-cell-sub { color: var(--text-2); }
+.driver-assign-item .adm-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
 /* ── Event drivers badge ────────────────────────────────── */
 .adm-event-drivers {
   display: flex;
