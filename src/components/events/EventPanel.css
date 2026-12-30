@@ -267,6 +267,7 @@
 .epanel__mp-icon { font-size: 28px; flex-shrink: 0; }
 .epanel__mp-title { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
 .epanel__mp-desc { font-size: 13px; color: var(--text-3); }
+.epanel__mp-fast { margin-top: 6px; font-size: 13px; font-weight: 600; color: #22c55e; }
 .epanel__mp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .epanel__mp-tags span {
   padding: 3px 10px;

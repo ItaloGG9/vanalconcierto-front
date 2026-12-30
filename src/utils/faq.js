@@ -181,7 +181,7 @@ export const FAQ_GROUPS = [
         a: [
           '¡Sí! Tenemos contempladas paradas durante ambos trayectos para que nuestros pasajeros puedan utilizar los servicios higiénicos.',
           { list: [
-            '**Ida:** realizamos una parada en Veramonte.',
+            '**Ida:** realizamos una parada en [Servicios Veramonte](https://maps.app.goo.gl/GTU6yXUuphP7WLtj7), en Casablanca.',
             '**Regreso:** realizamos una parada en un servicentro de la Ruta 68, que puede ser Copec o Shell, dependiendo de la planificación del recorrido.',
           ] },
           '**¡Importante!** Si necesitas ir al baño, recuerda avisarle al conductor y solicitar la parada correspondiente. Es importante que el conductor esté informado para que pueda coordinar oportunamente la detención.',
@@ -198,6 +198,21 @@ export const FAQ_GROUPS = [
         a: [
           'Una vez que el conductor llegue al recinto, enviará las indicaciones correspondientes para que puedas identificar y encontrar la VAN de regreso.',
           'Es importante estar atento al grupo de WhatsApp y seguir las instrucciones del conductor.',
+        ],
+      },
+      {
+        q: '¿Cómo puedo ubicar la VAN si contraté solamente el servicio de regreso?',
+        a: [
+          '¡No te preocupes! Si contrataste solamente el servicio de regreso, también recibirás toda la información necesaria para encontrar tu VAN.',
+          'Una vez que el conductor asignado llegue al recinto, enviará a través del grupo de WhatsApp la **ubicación exacta** donde estará estacionada la VAN, junto con las indicaciones necesarias para que puedas encontrarla.',
+          'Si el conductor aún no ha enviado esta información, puedes solicitarla directamente en el grupo de WhatsApp del evento.',
+        ],
+      },
+      {
+        q: '¿Puedo dejar mis pertenencias dentro de la VAN si contraté solamente el regreso?',
+        a: [
+          '¡Sí! Una vez que el conductor haya llegado al recinto y te hayas identificado, podrás dejar tus mochilas, chaquetas u otras pertenencias en la VAN antes de ingresar al concierto.',
+          'Recuerda que todas tus pertenencias quedan bajo tu exclusiva responsabilidad. Recomendamos evitar dejar objetos de valor.',
         ],
       },
       {

@@ -199,6 +199,7 @@ export default function EventPanel({ event, onClose }) {
             <div>
               <div className="epanel__mp-title">Tarjeta de débito o crédito</div>
               <div className="epanel__mp-desc">Pago seguro a través de Mercado Pago</div>
+              <div className="epanel__mp-fast">⚡ Automático: tu ticket con QR llega a tu correo, sin enviar comprobante</div>
               <div className="epanel__mp-tags">
                 <span>Débito</span>
                 <span>Crédito</span>
