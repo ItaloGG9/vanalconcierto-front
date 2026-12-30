@@ -1070,6 +1070,12 @@ function CalendarTab({ onViewEvent }) {
   )
 }
 
+// Aviso al guardar una van, según si se pidió enviar el correo con las credenciales
+function toastVanSaved(message, { credentials_sent, owner_email }) {
+  if (credentials_sent === false) toast.error(`${message}, pero no se pudo enviar el correo. Para reintentar: Editar → escribe una contraseña nueva y marca "Enviar credenciales".`, { duration: 10000 })
+  else toast.success(credentials_sent ? `${message} · credenciales enviadas a ${owner_email}` : message)
+}
+
 function VanEditModal({ van, onClose, onSaved }) {
   const [form, setForm] = useState({
     name: van.name, license_plate: van.license_plate || '', capacity: van.capacity,
@@ -1077,6 +1083,7 @@ function VanEditModal({ van, onClose, onSaved }) {
     current_driver_name: van.current_driver_name || '', current_driver_phone: van.current_driver_phone || '',
     is_active: van.is_active,
   })
+  const [sendCredentials, setSendCredentials] = useState(false)
   const [saving, setSaving] = useState(false)
   const initialForm = useRef(form)
   const { requestClose, closeDialog } = useCloseGuard(() => JSON.stringify(form) !== JSON.stringify(initialForm.current), onClose)
@@ -1090,8 +1097,8 @@ function VanEditModal({ van, onClose, onSaved }) {
     setSaving(true)
     try {
       const { password, ...data } = form
-      await adminUpdateVan(van.id, { ...data, name: form.name.trim(), owner_email: form.owner_email.trim(), capacity, ...(password ? { password } : {}) })
-      toast.success('Van actualizada')
+      const res = await adminUpdateVan(van.id, { ...data, name: form.name.trim(), owner_email: form.owner_email.trim(), capacity, ...(password ? { password, send_credentials: sendCredentials } : {}) })
+      toastVanSaved('Van actualizada', res.data)
       onSaved(); onClose()
     } catch (e) {
       const detail = e.response?.data?.detail
@@ -1117,6 +1124,9 @@ function VanEditModal({ van, onClose, onSaved }) {
             <div className="adm-field"><label>Teléfono conductor</label><input type="tel" value={form.current_driver_phone} onChange={set('current_driver_phone')} placeholder="+56912345678" /></div>
             <div className="adm-field"><label>Nueva contraseña</label><input type="password" value={form.password} onChange={set('password')} placeholder="Dejar vacío para no cambiarla" autoComplete="new-password" /></div>
             <div className="adm-field adm-field--full adm-field--check">
+              <label><input type="checkbox" disabled={!form.password} checked={!!form.password && sendCredentials} onChange={e => setSendCredentials(e.target.checked)} /> Enviar credenciales por correo al dueño{!form.password && ' (escribe una contraseña nueva)'}</label>
+            </div>
+            <div className="adm-field adm-field--full adm-field--check">
               <label><input type="checkbox" checked={form.is_active} onChange={e => setForm({ ...form, is_active: e.target.checked })} /> Van activa (el conductor puede ingresar)</label>
             </div>
           </div>
@@ -1135,15 +1145,19 @@ function VansTab() {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ name:'', license_plate:'', capacity:17, owner_email:'', password:'', current_driver_name:'', current_driver_phone:'' })
   const [saving, setSaving] = useState(false)
+  const [sendCredentials, setSendCredentials] = useState(null)   // null = automático: solo si el dueño no tiene otra van
   const [openVan, setOpenVan] = useState(null)
   const [calendarVan, setCalendarVan] = useState(null)
   const [editingVan, setEditingVan] = useState(null)
   const load = () => adminGetVans().then(r => setVans(r.data)).catch(() => {})
   useEffect(() => { load() }, [])
+  const email = form.owner_email.trim().toLowerCase()
+  const ownerVans = email ? vans.filter(v => v.owner_email.toLowerCase() === email) : []
+  const willSend = sendCredentials ?? !ownerVans.length
   const save = async () => {
     if (!form.name || !form.owner_email || !form.password) { toast.error('Completa los campos obligatorios'); return }
     setSaving(true)
-    try { await adminCreateVan(form); toast.success('Van creada'); setShowForm(false); setForm({ name:'', license_plate:'', capacity:17, owner_email:'', password:'', current_driver_name:'', current_driver_phone:'' }); load() }
+    try { const res = await adminCreateVan({ ...form, send_credentials: willSend }); toastVanSaved('Van creada', res.data); setShowForm(false); setSendCredentials(null); setForm({ name:'', license_plate:'', capacity:17, owner_email:'', password:'', current_driver_name:'', current_driver_phone:'' }); load() }
     catch (e) { toast.error(e.response?.data?.detail || 'Error creando van') }
     finally { setSaving(false) }
   }
@@ -1166,6 +1180,10 @@ function VansTab() {
             <div className="adm-field"><label>Contraseña *</label><input type="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} placeholder="Mínimo 6 caracteres" /></div>
             <div className="adm-field"><label>Conductor actual</label><input value={form.current_driver_name} onChange={e => setForm({...form, current_driver_name: e.target.value})} placeholder="Juan Pérez" /></div>
             <div className="adm-field"><label>Teléfono conductor</label><input value={form.current_driver_phone} onChange={e => setForm({...form, current_driver_phone: e.target.value})} placeholder="+56912345678" /></div>
+            <div className="adm-field adm-field--full adm-field--check">
+              <label><input type="checkbox" checked={willSend} onChange={e => setSendCredentials(e.target.checked)} /> Van principal del dueño: enviarle sus credenciales por correo</label>
+              {ownerVans.length > 0 && <div className="adm-cell-sub">Este correo ya se usa en {ownerVans.map(v => v.name).join(', ')}. Déjalo sin marcar para no enviar otro correo, y usa la misma contraseña para que el dueño entre a todas sus vans.</div>}
+            </div>
           </div>
           <div className="adm-form-actions">
             <button className="adm-btn adm-btn--ghost" onClick={() => setShowForm(false)}>Cancelar</button>
